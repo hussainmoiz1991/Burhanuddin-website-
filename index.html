@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burhanuddin's Website</title>
+<meta name="description" content="Burhanuddin's super-fast website: my projects, my photos and maths fun.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: loud, happy, fast, a 7-year-old's poster of himself
+   IDEA: a speedy racing-game title screen: hills, a loop, golden rings to grab
+   PICTURE: cartoon Burhanuddin zooms in on speed lines and waves hello in front of a checkered loop
+   COLOUR and TYPE: cobalt blue sky, gold rings, red sneaker accent; Lilita One + Nunito
+   LAYOUT: sticky tab bar, one view per tab (Home, About me, My projects, Photos), hash routed */
+:root{color-scheme:light dark;--bg:light-dark(#eaf3ff,#07142e);--ink:light-dark(#0b1b3f,#eef4ff);--blue:#1f5fe0;--deep:light-dark(#123f9e,#0c2a6b);--gold:#ffc21a;--red:#e63946;--grass:#36b24a;--card:light-dark(#fff,#0f2250);--soft:light-dark(#4b5d82,#b8c6e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.tab{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(32px,4.5vw,44px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h3{font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* top bar */
+header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff;box-shadow:0 4px 0 #0d3a9a}
+.bar{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(5vw,16px)}
+.logo{font-size:26px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-right:auto}
+.logo svg{width:34px;height:34px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+.tab{font-size:18px;color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;border:3px solid transparent}
+.tab:hover{background:#ffffff22}.tab[aria-current=page]{background:var(--gold);color:#0b1b3f;border-color:#fff}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.rings{font-family:"Lilita One";background:#0d3a9a;border-radius:999px;padding:6px 14px 6px 8px;display:flex;align-items:center;gap:6px;font-size:18px}
+.rings svg{width:26px;height:26px}
+/* views */
+.view{display:none}.view.on{display:block;animation:zip .45s ease-out}
+@keyframes zip{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+/* hero */
+.hero{position:relative;background:linear-gradient(#3d8bff,#8cc4ff 55%,#bfe2ff);color:#0b1b3f;overflow:hidden;min-height:560px}
+:root[data-theme=dark] .hero{background:linear-gradient(#0b2a6e,#1d4fae 60%,#3d7ad8)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(#0b2a6e,#1d4fae 60%,#3d7ad8)}}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero-in{position:relative;z-index:2;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center;padding:40px max(5vw,16px) 150px}
+.hello{background:#fff;color:#0b1b3f;border-radius:28px;padding:24px 26px;box-shadow:0 8px 0 #0d3a9a;border:4px solid #0b1b3f;position:relative;opacity:0;animation:pop .5s 1.3s forwards}
+.hello::after{content:"";position:absolute;right:-26px;top:58%;border:16px solid transparent;border-left:26px solid #0b1b3f}
+.hello p{font-size:19px;font-weight:700}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{font:20px "Lilita One",sans-serif;background:var(--red);color:#fff;border:3px solid #0b1b3f;border-radius:16px;padding:10px 20px;min-height:48px;cursor:pointer;text-decoration:none;box-shadow:0 5px 0 #0b1b3f;display:inline-flex;align-items:center}
+.btn.alt{background:var(--gold);color:#0b1b3f}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0b1b3f}
+.boybox{position:relative;height:420px}
+.boy{position:absolute;left:50%;bottom:0;width:min(300px,80%);transform:translateX(-50%);animation:runin 1.2s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes runin{0%{transform:translateX(-160vw) skewX(-12deg)}75%{transform:translateX(-46%) skewX(8deg)}100%{transform:translateX(-50%)}}
+.speed{position:absolute;left:-10%;bottom:30%;width:70%;height:50%;animation:fade 1.6s .2s forwards;opacity:1}
+@keyframes fade{to{opacity:0}}
+.arm{transform-origin:182px 214px;animation:wave 1s 1.3s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+.eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ring{position:absolute;z-index:3;width:48px;height:48px;border:0;background:none;padding:0;cursor:pointer;animation:spin 1.6s linear infinite}
+.ring svg{width:100%;height:100%}
+.ring.got{animation:grab .4s forwards;pointer-events:none}
+@keyframes spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
+@keyframes grab{to{transform:translateY(-60px) scale(1.6);opacity:0}}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
+.card{background:var(--card);border-radius:24px;padding:22px;border:3px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.card .ico{width:56px;height:56px;margin-bottom:8px}
+.muted{color:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.portrait{border-radius:28px;border:5px solid var(--gold);width:100%;max-height:520px;object-fit:cover;box-shadow:0 8px 0 var(--deep)}
+/* maths game */
+.game{background:var(--blue);color:#fff;border-color:#0b1b3f}
+.q{font:clamp(40px,7vw,60px)/1 "Lilita One",sans-serif;margin:10px 0 14px}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ans button{font:28px "Lilita One",sans-serif;background:#fff;color:#0b1b3f;border:3px solid #0b1b3f;border-radius:16px;min-height:60px;cursor:pointer;box-shadow:0 4px 0 #0b1b3f}
+.ans button.ok{background:var(--grass);color:#fff}.ans button.no{background:var(--red);color:#fff}
+.score{display:flex;justify-content:space-between;font-weight:800;margin-top:12px}
+/* projects */
+.proj{display:flex;flex-direction:column;gap:10px}
+.proj .art{height:180px;border-radius:18px;background:linear-gradient(135deg,#ffb703,#fb5607);display:grid;place-items:center;overflow:hidden}
+.proj .art svg{height:150px}
+.tag{align-self:flex-start;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--gold);color:#0b1b3f}
+.tag.live{background:var(--grass);color:#fff}
+.proj.next{border-style:dashed;align-items:center;justify-content:center;text-align:center;min-height:300px;color:var(--soft)}
+/* photos */
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;scrollbar-width:thin}
+.car figure{flex:0 0 min(340px,82%);margin:0;scroll-snap-align:center;background:var(--card);border-radius:22px;padding:10px;border:3px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.car img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}
+.car figcaption{font-weight:800;padding:10px 6px 4px}
+.carnav{display:flex;gap:10px;justify-content:flex-end;margin-bottom:10px}
+.round{width:52px;height:52px;border-radius:50%;font:24px "Lilita One";background:var(--gold);border:3px solid #0b1b3f;cursor:pointer;color:#0b1b3f}
+footer{background:var(--deep);color:#fff;text-align:center;padding:28px 16px;font-weight:700}
+footer p{margin:0 auto}
+@media(max-width:760px){
+ .hero-in{grid-template-columns:minmax(0,1fr);padding-bottom:130px}
+ .boybox{height:330px;order:-1}.hello::after{display:none}
+ .split{grid-template-columns:minmax(0,1fr)}
+ .logo{font-size:22px}.tab{font-size:16px;padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}.hello{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <a class="logo" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#ffc21a" stroke-width="6"/><circle cx="20" cy="20" r="15" fill="none" stroke="#fff6c8" stroke-width="2"/></svg>Burhanuddin</a>
+  <nav aria-label="Main">
+   <a class="tab" href="#home">Home</a>
+   <a class="tab" href="#about">About me</a>
+   <a class="tab" href="#projects">My projects</a>
+   <a class="tab" href="#photos">Photos</a>
+  </nav>
+  <div class="rings" title="Golden rings collected"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#ffc21a" stroke-width="6"/></svg><span id="rc">0</span></div>
+ </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="v-home" class="view">
+ <div class="hero">
+  <svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs>
+    <pattern id="chk" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#a0561f"/><rect width="20" height="20" fill="#c9762f"/><rect x="20" y="20" width="20" height="20" fill="#c9762f"/></pattern>
+   </defs>
+   <g fill="#fff" opacity=".85"><ellipse cx="160" cy="90" rx="70" ry="24"/><ellipse cx="210" cy="76" rx="50" ry="26"/><ellipse cx="900" cy="70" rx="80" ry="22"/><ellipse cx="960" cy="58" rx="46" ry="24"/></g>
+   <path d="M0 400 Q150 300 300 380 T600 360 T900 330 T1200 370 V560 H0Z" fill="#2c9a3e"/>
+   <g transform="translate(930 220)">
+    <circle r="120" fill="none" stroke="url(#chk)" stroke-width="34"/>
+    <circle r="137" fill="none" stroke="#36b24a" stroke-width="6"/>
+    <rect x="-150" y="110" width="300" height="200" fill="url(#chk)"/>
+   </g>
+   <path d="M0 450 Q200 410 420 440 T820 440 T1200 430 V560 H0Z" fill="#36b24a"/>
+   <rect x="0" y="470" width="1200" height="90" fill="url(#chk)"/>
+   <rect x="0" y="462" width="1200" height="12" fill="#5ed36d"/>
+   <g fill="#1d7a2e"><path d="M80 462 l10 -40 l10 40z"/><path d="M640 462 l12 -46 l12 46z"/><path d="M1100 462 l9 -34 l9 34z"/></g>
+  </svg>
+  <div class="hero-in">
+   <div class="hello">
+    <h1>Hi! I'm Burhanuddin</h1>
+    <p>Welcome to my super-fast website. I am 7 years old, I love maths and computers, and I build cool projects with my papa.</p>
+    <p class="muted" style="font-size:16px">Tip: grab the golden rings flying around!</p>
+    <div class="btns"><a class="btn" href="#projects">See my projects</a><a class="btn alt" href="#about">Play speed maths</a></div>
+   </div>
+   <div class="boybox">
+    <svg class="speed" viewBox="0 0 300 200" aria-hidden="true"><g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M20 40h200"/><path d="M60 90h230"/><path d="M0 140h210"/><path d="M80 180h150"/></g></svg>
+    <svg class="boy" viewBox="0 0 300 420" role="img" aria-label="Cartoon Burhanuddin waving hello">
+     <ellipse cx="150" cy="408" rx="96" ry="12" fill="#0b1b3f" opacity=".25"/>
+     <!-- legs and sneakers -->
+     <rect x="112" y="300" width="30" height="80" rx="12" fill="#1c3f8a"/>
+     <rect x="158" y="300" width="30" height="80" rx="12" fill="#1c3f8a"/>
+     <path d="M96 378h52a8 8 0 0 1 8 8v8H92a12 12 0 0 1 4-16z" fill="#e63946"/><rect x="92" y="392" width="64" height="8" rx="4" fill="#fff"/>
+     <path d="M152 378h52a12 12 0 0 1 4 16h-64v-8a8 8 0 0 1 8-8z" fill="#e63946"/><rect x="144" y="392" width="64" height="8" rx="4" fill="#fff"/>
+     <rect x="112" y="382" width="20" height="5" rx="2" fill="#ffc21a"/><rect x="168" y="382" width="20" height="5" rx="2" fill="#ffc21a"/>
+     <!-- body -->
+     <path d="M98 200q52-22 104 0l8 110H90z" fill="#1f5fe0"/>
+     <path d="M98 200q52-22 104 0l2 26q-54-16-108 0z" fill="#3d8bff"/>
+     <circle cx="150" cy="258" r="22" fill="none" stroke="#ffc21a" stroke-width="8"/>
+     <text x="150" y="267" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="24" fill="#fff">B</text>
+     <!-- left arm -->
+     <path d="M100 212q-26 40-18 84" stroke="#1f5fe0" stroke-width="24" stroke-linecap="round" fill="none"/>
+     <circle cx="83" cy="300" r="14" fill="#c98b5e"/>
+     <!-- waving arm -->
+     <g class="arm"><path d="M196 214q30-30 34-78" stroke="#1f5fe0" stroke-width="24" stroke-linecap="round" fill="none"/>
+      <circle cx="231" cy="128" r="16" fill="#c98b5e"/><rect x="221" y="104" width="8" height="18" rx="4" fill="#c98b5e"/><rect x="231" y="102" width="8" height="18" rx="4" fill="#c98b5e"/><rect x="241" y="108" width="7" height="16" rx="3.5" fill="#c98b5e"/></g>
+     <!-- head -->
+     <rect x="136" y="170" width="28" height="24" rx="8" fill="#b97b50"/>
+     <ellipse cx="96" cy="120" rx="12" ry="16" fill="#c98b5e"/><ellipse cx="204" cy="120" rx="12" ry="16" fill="#c98b5e"/>
+     <ellipse cx="150" cy="118" rx="56" ry="62" fill="#d39a6a"/>
+     <path d="M92 108q-4-62 58-66q62 4 58 66q-10-30-30-34q-4 14-28 14q-36 0-48-8q-6 14-10 28z" fill="#1b1410"/>
+     <path d="M118 60q20-24 56-10" stroke="#3a2c24" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <g class="eye"><ellipse cx="128" cy="122" rx="9" ry="11" fill="#fff"/><circle cx="130" cy="124" r="6" fill="#2a1a10"/><circle cx="132" cy="121" r="2" fill="#fff"/></g>
+     <g class="eye"><ellipse cx="172" cy="122" rx="9" ry="11" fill="#fff"/><circle cx="174" cy="124" r="6" fill="#2a1a10"/><circle cx="176" cy="121" r="2" fill="#fff"/></g>
+     <path d="M116 104q12-8 24-2M160 102q12-6 24 2" stroke="#1b1410" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <path d="M146 130q4 8 8 0" stroke="#a86a40" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <path d="M128 148q22 22 44 0q-22 8-44 0z" fill="#7a1f1f"/><path d="M134 151q16 6 32 0" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+     <ellipse cx="112" cy="140" rx="9" ry="6" fill="#ef8a7a" opacity=".5"/><ellipse cx="188" cy="140" rx="9" ry="6" fill="#ef8a7a" opacity=".5"/>
+    </svg>
+   </div>
+  </div>
+  <div id="ringzone"></div>
+ </div>
+ <div class="band"><div class="wrap grid">
+  <a class="card" href="#about" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#1f5fe0"/><path d="M18 28h20M28 18v20" stroke="#ffc21a" stroke-width="6" stroke-linecap="round"/></svg><h3>About me</h3><p class="muted">Who I am, what I love, and a speed maths game.</p></a>
+  <a class="card" href="#projects" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#e63946"/><rect x="18" y="12" width="20" height="32" rx="4" fill="#fff"/><circle cx="28" cy="38" r="2.5" fill="#e63946"/></svg><h3>My projects</h3><p class="muted">Apps and games I am building. More coming soon.</p></a>
+  <a class="card" href="#photos" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#36b24a"/><rect x="13" y="17" width="30" height="22" rx="4" fill="#fff"/><path d="M15 37l9-10 7 7 4-4 6 7z" fill="#36b24a"/><circle cx="35" cy="23" r="3" fill="#ffc21a"/></svg><h3>Photos</h3><p class="muted">Me, my sister Insiya, and our adventures.</p></a>
+ </div></div>
+</section>
+
+<!-- ABOUT -->
+<section id="v-about" class="view">
+ <div class="band"><div class="wrap split">
+  <div>
+   <h2>All about me</h2>
+   <p>My name is <b>Burhanuddin</b> and I am 7 years old. I live in Karachi with my papa, my mama and my little sister Insiya, who is 3.</p>
+   <p id="school">I am in school and I love learning new things.</p>
+   <p>My favourite things are <b>maths</b> and <b>computers</b>. I like going fast, collecting golden rings, and making my own apps with my papa and Claude.</p>
+   <div class="grid" style="margin-top:18px">
+    <div class="card"><h3>Age</h3><p class="q" style="margin:0">7</p></div>
+    <div class="card"><h3>Loves</h3><p style="font-weight:800;font-size:20px;margin:0">Maths, computers, speed</p></div>
+   </div>
+  </div>
+  <img class="portrait" src="photos/photo-shoot.jpg" alt="Burhanuddin standing with his sister Insiya in front of a carved wooden door">
+ </div></div>
+ <div class="band" style="padding-top:0"><div class="wrap">
+  <div class="card game">
+   <h2 style="color:#fff">Speed maths</h2>
+   <p>Tap the right answer as fast as you can. Every right answer gives you a golden ring!</p>
+   <div class="q" id="mq" aria-live="polite">Ready?</div>
+   <div class="ans" id="ma"></div>
+   <div class="score"><span id="ms">Score: 0</span><span id="mb">Best: 0</span></div>
+   <div class="btns" style="margin-top:12px"><button class="btn alt" id="mstart">Start</button></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- PROJECTS -->
+<section id="v-projects" class="view">
+ <div class="band"><div class="wrap">
+  <h2>My projects</h2>
+  <p class="muted">Things I am building with Papa and Claude. Each new project gets a card here.</p>
+  <div class="grid" id="plist" style="margin-top:20px"></div>
+ </div></div>
+</section>
+
+<!-- PHOTOS -->
+<section id="v-photos" class="view">
+ <div class="band"><div class="wrap">
+  <h2>My photos</h2>
+  <div class="carnav"><button class="round" id="prev" aria-label="Previous photo">&lt;</button><button class="round" id="next" aria-label="Next photo">&gt;</button></div>
+  <div class="car" id="car" tabindex="0" aria-label="Photo gallery"></div>
+ </div></div>
+</section>
+</main>
+
+<footer><p>Made by Burhanuddin and Papa in Karachi. Built with Claude.</p></footer>
+
+<script>
+{
+// ===== Papa's settings =====
+const SHOW_SCHOOL = false;               // set true to show the school name on the About page
+const SCHOOL = "Habib Public School";
+
+// ===== Projects: add a new { } block to add a card =====
+const PROJECTS = [
+ {title:"Burhanuddin Food Delivery App", status:"Coming soon",
+  text:"An app where you pick yummy food and it zooms to your door super fast. I am designing the screens now.",
+  link:""}
+];
+
+// ===== Photos: file name in the photos folder + caption =====
+const PHOTOS = [
+ ["photo-shoot.jpg","Me and Insiya, photo shoot day"],
+ ["big-brother.jpg","Big brother time with Insiya"],
+ ["beach-sand.jpg","Buried in sand at Clifton Beach"],
+ ["eid-with-insiya.jpg","Dressed up with my sister"],
+ ["school-day.jpg","Ready for school"],
+ ["baby-with-papa.jpg","Baby me with Papa"]
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+if(SHOW_SCHOOL) $("school").textContent="I study at "+SCHOOL+" and I love learning new things.";
+
+const scooter='<svg viewBox="0 0 200 150" aria-hidden="true"><rect x="70" y="10" width="64" height="110" rx="12" fill="#0b1b3f"/><rect x="76" y="20" width="52" height="88" rx="6" fill="#fff"/><circle cx="102" cy="52" r="16" fill="#ffc21a"/><path d="M92 52h20M102 42v20" stroke="#e63946" stroke-width="4" stroke-linecap="round"/><rect x="84" y="76" width="36" height="6" rx="3" fill="#1f5fe0"/><rect x="84" y="88" width="24" height="6" rx="3" fill="#36b24a"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M10 60h44M20 80h36M6 100h48"/></g><circle cx="160" cy="120" r="14" fill="#0b1b3f"/><rect x="140" y="90" width="44" height="22" rx="6" fill="#e63946"/></svg>';
+$("plist").innerHTML=PROJECTS.map(p=>`<article class="card proj"><div class="art">${scooter}</div><span class="tag${p.link?" live":""}">${esc(p.status)}</span><h3>${esc(p.title)}</h3><p class="muted">${esc(p.text)}</p>${p.link?`<a class="btn" href="${esc(p.link)}">Open it</a>`:""}</article>`).join("")
+ +`<div class="card proj next"><svg viewBox="0 0 56 56" width="64" aria-hidden="true"><circle cx="28" cy="28" r="20" fill="none" stroke="#ffc21a" stroke-width="7"/><path d="M28 19v18M19 28h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><h3>Next project</h3><p>What should I build next?</p></div>`;
+
+$("car").innerHTML=PHOTOS.map(([f,c])=>`<figure><img src="photos/${esc(f)}" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+const slide=d=>{const car=$("car"),w=car.querySelector("figure").offsetWidth+16;car.scrollBy({left:d*w,behavior:"smooth"})};
+$("prev").onclick=()=>slide(-1);$("next").onclick=()=>slide(1);
+$("car").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")slide(-1);if(e.key==="ArrowRight")slide(1)});
+
+// ===== Rings =====
+let rings=0;const store=(k,v)=>{try{if(v===undefined)return +localStorage.getItem(k)||0;localStorage.setItem(k,v)}catch(e){return 0}};
+const addRing=n=>{rings+=n;$("rc").textContent=rings};
+const ringSvg='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#ffc21a" stroke-width="6"/><circle cx="20" cy="20" r="14" fill="none" stroke="#fff6c8" stroke-width="2"/></svg>';
+const spawn=()=>{const z=$("ringzone");z.innerHTML="";for(let i=0;i<7;i++){const b=document.createElement("button");b.className="ring";b.setAttribute("aria-label","Golden ring");b.innerHTML=ringSvg;b.style.left=(6+i*13+Math.random()*4)+"%";b.style.bottom=(22+(i%2)*48)+"px";b.style.animationDelay=(i*.15)+"s";b.onclick=()=>{b.classList.add("got");addRing(1);if(!z.querySelector(".ring:not(.got)"))setTimeout(spawn,900)};z.appendChild(b)}};
+spawn();
+
+// ===== Speed maths =====
+let score=0,best=store("bestMaths"),timer=null,left=0;$("mb").textContent="Best: "+best;
+const ask=()=>{const op=Math.random()<.5?"+":"-";let a=1+Math.floor(Math.random()*20),b=1+Math.floor(Math.random()*10);if(op==="-"&&b>a)[a,b]=[b,a];const r=op==="+"?a+b:a-b;$("mq").textContent=`${a} ${op} ${b} = ?`;const opts=new Set([r]);while(opts.size<4){const x=r+Math.floor(Math.random()*9)-4;if(x>=0)opts.add(x)}
+ $("ma").innerHTML=[...opts].sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${v}</button>`).join("");
+ $("ma").querySelectorAll("button").forEach(btn=>btn.onclick=()=>{if(+btn.dataset.v===r){btn.classList.add("ok");score++;addRing(1);$("ms").textContent="Score: "+score;setTimeout(ask,250)}else btn.classList.add("no")})};
+$("mstart").onclick=()=>{score=0;left=30;$("ms").textContent="Score: 0";$("mstart").textContent="30";clearInterval(timer);ask();
+ timer=setInterval(()=>{left--;$("mstart").textContent=left;if(left<=0){clearInterval(timer);$("ma").innerHTML="";$("mq").textContent=`Time up! ${score} right`;if(score>best){best=score;store("bestMaths",best);$("mb").textContent="Best: "+best}$("mstart").textContent="Play again"}},1000)};
+
+// ===== Tabs (hash routing) =====
+const views=["home","about","projects","photos"];
+const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:"home";views.forEach(n=>$("v-"+n).classList.toggle("on",n===v));document.querySelectorAll(".tab").forEach(t=>t.toggleAttribute("aria-current",t.getAttribute("href")==="#"+v)&&t.setAttribute("aria-current","page"));window.scrollTo(0,0)};
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>

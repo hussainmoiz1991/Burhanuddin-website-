@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Burhanuddin's Website</title>
 <meta http-equiv="Cache-Control" content="no-cache">
-<!-- version 3: welcome board -->
+<!-- version 4: favourites -->
 <meta name="description" content="Burhanuddin's super-fast website: my projects, my photos and maths fun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -116,6 +116,18 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 .board p{margin:0 auto 20px;font-weight:700}
 @keyframes drop{from{transform:translateY(-120vh) rotate(-8deg)}70%{transform:translateY(12px) rotate(2deg)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.board{animation:none}}
+.favs{background:linear-gradient(90deg,#ff3b3b,#ff9f1a,#ffd400,#36b24a,#1f8bff,#7b4dff,#ff4fb0);padding:6px 0}
+.favs .in{background:var(--bg);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.rainbow{background:linear-gradient(90deg,#ff3b3b,#ff9f1a,#e6b800,#2fa043,#1f8bff,#7b4dff,#ff4fb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fav{text-align:center}
+.fav svg{width:100%;max-width:240px;height:130px;display:block;margin:0 auto 10px}
+.fav .big{font:28px "Lilita One",sans-serif;margin:0}
+.cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cars svg{height:110px}
+.car-red{animation:vroom 2.4s ease-in-out infinite}.car-orange{animation:vroom 2.4s .6s ease-in-out infinite}
+.pad{animation:bob 2s ease-in-out infinite}
+@keyframes vroom{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
 footer{background:var(--deep);color:#fff;text-align:center;padding:28px 16px;font-weight:700}
 footer p{margin:0 auto}
 @media(max-width:760px){
@@ -213,6 +225,26 @@ footer p{margin:0 auto}
   <a class="card" href="#projects" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#e63946"/><rect x="18" y="12" width="20" height="32" rx="4" fill="#fff"/><circle cx="28" cy="38" r="2.5" fill="#e63946"/></svg><h3>My projects</h3><p class="muted">Apps and games I am building. More coming soon.</p></a>
   <a class="card" href="#photos" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#36b24a"/><rect x="13" y="17" width="30" height="22" rx="4" fill="#fff"/><path d="M15 37l9-10 7 7 4-4 6 7z" fill="#36b24a"/><circle cx="35" cy="23" r="3" fill="#ffc21a"/></svg><h3>Photos</h3><p class="muted">Me, my sister Insiya, and our adventures.</p></a>
  </div></div>
+ <div class="favs"><div class="in"><div class="wrap">
+  <h2>My <span class="rainbow">favourite</span> things</h2>
+  <div class="grid" style="margin-top:18px">
+   <div class="card fav">
+    <svg viewBox="0 0 240 130" aria-hidden="true"><g fill="none" stroke-width="12" stroke-linecap="round"><path d="M24 120a96 96 0 0 1 192 0" stroke="#ff3b3b"/><path d="M36 120a84 84 0 0 1 168 0" stroke="#ff9f1a"/><path d="M48 120a72 72 0 0 1 144 0" stroke="#ffd400"/><path d="M60 120a60 60 0 0 1 120 0" stroke="#36b24a"/><path d="M72 120a48 48 0 0 1 96 0" stroke="#1f8bff"/><path d="M84 120a36 36 0 0 1 72 0" stroke="#7b4dff"/></g><g fill="#fff"><ellipse cx="34" cy="118" rx="28" ry="12"/><ellipse cx="206" cy="118" rx="28" ry="12"/></g></svg>
+    <h3>My colour</h3><p class="big rainbow">Colourful!</p><p class="muted" style="margin:6px auto 0">All the colours together, like a rainbow.</p>
+   </div>
+   <div class="card fav">
+    <svg viewBox="0 0 240 130" aria-hidden="true"><g class="pad"><path d="M60 40h120c26 0 40 30 46 60 4 22-18 30-30 14l-14-18H58l-14 18c-12 16-34 8-30-14 6-30 20-60 46-60z" fill="#22262e"/><path d="M60 40h120c10 0 18 4 24 12H36c6-8 14-12 24-12z" fill="#3a404c"/><circle cx="74" cy="72" r="16" fill="#3a404c"/><path d="M66 72h16M74 64v16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="172" cy="60" r="6" fill="#36b24a"/><circle cx="186" cy="74" r="6" fill="#ff3b3b"/><circle cx="158" cy="74" r="6" fill="#ff4fb0"/><circle cx="172" cy="88" r="6" fill="#1f8bff"/><circle cx="102" cy="96" r="11" fill="#11141a"/><circle cx="138" cy="96" r="11" fill="#11141a"/><rect x="108" y="56" width="24" height="12" rx="4" fill="#1f8bff" opacity=".8"/></g></svg>
+    <h3>My game</h3><p class="big">PlayStation</p><p class="muted" style="margin:6px auto 0">I love playing games on my PlayStation.</p>
+   </div>
+   <div class="card fav">
+    <div class="cars">
+     <div><svg viewBox="0 0 120 90" aria-hidden="true"><g class="car-red"><path d="M8 58l10-16 30-6 20-14h22l12 18 12 4v14z" fill="#d7141a"/><path d="M52 36l16-11h18l8 13z" fill="#9fd3ff"/><rect x="4" y="54" width="112" height="10" rx="5" fill="#a50f14"/><rect x="100" y="40" width="16" height="6" rx="2" fill="#a50f14"/><circle cx="30" cy="66" r="12" fill="#1a1a1a"/><circle cx="30" cy="66" r="5" fill="#ffd400"/><circle cx="92" cy="66" r="12" fill="#1a1a1a"/><circle cx="92" cy="66" r="5" fill="#ffd400"/></g></svg><b>Ferrari</b></div>
+     <div><svg viewBox="0 0 120 90" aria-hidden="true"><g class="car-orange"><path d="M8 58l10-16 30-6 20-14h22l12 18 12 4v14z" fill="#ff8000"/><path d="M52 36l16-11h18l8 13z" fill="#9fd3ff"/><rect x="4" y="54" width="112" height="10" rx="5" fill="#1f2a44"/><rect x="100" y="40" width="16" height="6" rx="2" fill="#1f2a44"/><circle cx="30" cy="66" r="12" fill="#1a1a1a"/><circle cx="30" cy="66" r="5" fill="#cfd6e4"/><circle cx="92" cy="66" r="12" fill="#1a1a1a"/><circle cx="92" cy="66" r="5" fill="#cfd6e4"/></g></svg><b>McLaren</b></div>
+    </div>
+    <h3 style="margin-top:12px">My cars</h3><p class="muted" style="margin:6px auto 0">Super fast race cars. Vroom!</p>
+   </div>
+  </div>
+ </div></div></div>
 </section>
 
 <!-- ABOUT -->

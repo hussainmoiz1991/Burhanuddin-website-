@@ -1,0 +1,362 @@
+/**
+ * Burhanuddin BBQ Restaurant: public shop + order inbox.
+ *
+ * Paste this into the sheet: Extensions > Apps Script, replace everything, Save.
+ * Then Deploy > New deployment > type "Web app":
+ *   Execute as: Me
+ *   Who has access: Anyone
+ * The Web app URL is your PUBLIC SHOP LINK: anyone can open it and order, no sign-in.
+ * Also paste it into the Settings tab, cell B2 (the Claude dashboard uses it too).
+ *
+ * Prices always come from the Menu tab (so nobody can change them).
+ * Orders land in the "Web Orders" tab; your open dashboard moves them to the kitchen.
+ */
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  // No order in the link: show the public shop page.
+  if (!p.items) {
+    return HtmlService.createHtmlOutput(shopHtml())
+      .setTitle('Burhanuddin BBQ Restaurant')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      // Lets burhanuddin.online show this shop inside its page (iframe).
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  // Old way: the Claude dashboard sends the order inside the link.
+  var back = String(p.back || '');
+  if (!/^https:\/\/claude\.ai\//.test(back)) back = '';
+  var r = saveOrder({ name: p.name, address: p.address, phone: p.phone, items: p.items, token: p.token });
+  if (!r.ok) return page('That order did not work', r.error, back);
+  return page('Order received! 🔥',
+    'Thank you, ' + r.name + '. Your order (' + r.items + ', Rs ' + r.total + ') has been sent to the kitchen. ' +
+    'Go back to the Burhanuddin BBQ Restaurant tab to watch it get cooked and delivered.', back);
+}
+
+function readMenu() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var rows = ss.getSheetByName('Menu').getDataRange().getValues().slice(1);
+  return rows.filter(function (r) { return r[1]; }).map(function (r) {
+    var was = Number(r[3]) || 0, off = Math.max(0, Number(r[7]) || 0);
+    return { id: String(r[0]), name: String(r[1]), emoji: String(r[2] || '🍽️'), was: was, off: off,
+      price: Math.max(0, was - off), description: String(r[4] || ''), section: String(r[5] || 'Menu'), tag: String(r[6] || '') };
+  });
+}
+
+/* Called by the shop page. */
+function getShop() {
+  var deals = [];
+  var d = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Deals');
+  if (d && d.getLastRow() > 1) {
+    deals = d.getRange(2, 1, d.getLastRow() - 1, 8).getValues()
+      .filter(function (r) { return r[1] && !/^no$/i.test(String(r[7]).trim()); })
+      .map(function (r) { return { emoji: String(r[0] || '🎉'), title: String(r[1]), sub: String(r[2] || '') }; });
+  }
+  return { menu: readMenu(), deals: deals };
+}
+
+/* Called by the shop page. */
+function placeOrder(o) {
+  o = o || {};
+  o.token = Utilities.getUuid().replace(/-/g, '');
+  return saveOrder(o);
+}
+
+function saveOrder(o) {
+  var name = clean(o.name, 60), address = clean(o.address, 160), phone = clean(o.phone, 30);
+  var token = String(o.token || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
+  if (!name || !address || !token || !o.items) return { ok: false, error: 'Please fill in your name, address and pick some food.' };
+  if (phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Please write your phone number so the rider can call you.' };
+
+  var menu = {};
+  readMenu().forEach(function (m) { menu[m.id] = m; });
+  var lines = [], total = 0, count = 0;
+  String(o.items).split(',').forEach(function (part) {
+    var bits = part.split(':');
+    var item = menu[String(bits[0]).trim()];
+    var qty = Math.floor(Number(bits[1]));
+    if (!item || !(qty > 0) || qty > 50) return;
+    lines.push(qty + ' × ' + item.name);
+    total += item.price * qty;
+    count += qty;
+  });
+  if (!lines.length || count > 100) return { ok: false, error: 'That food was not found on the menu. Please try again.' };
+
+  var items = lines.join(', ');
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Web Orders');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var n = Math.max(1, sheet.getLastRow() - 1);
+    var tokens = sheet.getRange(2, 1, n, 1).getValues().map(function (r) { return String(r[0]); });
+    if (tokens.indexOf(token) === -1) {
+      var time = Utilities.formatDate(new Date(), 'Asia/Karachi', 'd MMM, h:mm a');
+      sheet.appendRow([token, time, name, address, items, total, phone, '']);
+      emailOrder('Web order', name, address, phone, items, total, time);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, token: token, name: name, items: items, total: total };
+}
+
+/* Called by the shop page every few seconds: how is my order doing? */
+function getStatus(token) {
+  token = String(token || '').replace(/[^A-Za-z0-9]/g, '');
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var w = ss.getSheetByName('Web Orders');
+  if (!token || !w || w.getLastRow() < 2) return { status: 'New' };
+  var mine = null;
+  w.getRange(2, 1, w.getLastRow() - 1, 6).getValues().forEach(function (r) { if (String(r[0]) === token) mine = r; });
+  if (!mine) return { status: 'New' };
+  var o = ss.getSheetByName('Orders');
+  if (!o || o.getLastRow() < 2) return { status: 'New' };
+  var found = null;
+  o.getRange(2, 1, o.getLastRow() - 1, 8).getValues().forEach(function (r) {
+    if (String(r[2]) === String(mine[2]) && String(r[4]) === String(mine[4]) && Number(r[5]) === Number(mine[5])) found = r;
+  });
+  return found ? { status: String(found[6] || 'New'), id: String(found[0]), rider: String(found[7] || '') } : { status: 'New' };
+}
+
+/* ---------- Order emails ---------- */
+
+/* Who gets the email: Settings tab row "Order email" (column B), or the sheet owner if empty. */
+function orderEmailTo() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var s = ss.getSheetByName('Settings');
+  if (s) {
+    var rows = s.getDataRange().getValues();
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]).trim().toLowerCase() === 'order email' && String(rows[i][1]).indexOf('@') > 0) {
+        return String(rows[i][1]).trim();
+      }
+    }
+  }
+  return Session.getEffectiveUser().getEmail();
+}
+
+function emailOrder(kind, name, address, phone, items, total, time) {
+  try {
+    MailApp.sendEmail({
+      to: orderEmailTo(),
+      subject: '🔥 New order: ' + name + ' (Rs ' + total + ')',
+      body: kind + ' at ' + time + '\n\nCustomer: ' + name + '\nAddress: ' + address +
+        (phone ? '\nPhone: ' + phone : '') + '\nFood: ' + items + '\nTotal: Rs ' + total +
+        '\n\nOpen the Burhanuddin BBQ Restaurant dashboard to start cooking.'
+    });
+  } catch (err) { console.log('Email failed: ' + err); }
+}
+
+/* Run this ONCE from the Apps Script editor (pick it in the top bar, press Run).
+   It checks the Orders tab every minute and emails about orders placed inside the dashboard. */
+function setupEmailTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'checkNewOrders') ScriptApp.deleteTrigger(t);
+  });
+  PropertiesService.getScriptProperties().deleteProperty('seenOrders');
+  checkNewOrders(); // remembers today's orders without emailing them
+  ScriptApp.newTrigger('checkNewOrders').timeBased().everyMinutes(1).create();
+}
+
+function checkNewOrders() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty('seenOrders');
+  var first = raw === null;
+  var seen = first ? {} : JSON.parse(raw);
+
+  // Web orders were already emailed when they came in, so skip their copies in the Orders tab.
+  var web = {};
+  var w = ss.getSheetByName('Web Orders');
+  if (w && w.getLastRow() > 1) {
+    w.getRange(2, 1, w.getLastRow() - 1, 6).getValues().forEach(function (r) {
+      web[String(r[2]) + '|' + String(r[4]) + '|' + Number(r[5])] = true;
+    });
+  }
+
+  var o = ss.getSheetByName('Orders');
+  if (!o || o.getLastRow() < 2) { props.setProperty('seenOrders', JSON.stringify(seen)); return; }
+  var rows = o.getRange(2, 1, o.getLastRow() - 1, 8).getValues();
+  var still = {};
+  rows.forEach(function (r) {
+    var id = String(r[0]).trim();
+    if (!id || !r[2]) return;
+    still[id] = true;
+    if (seen[id]) return;
+    seen[id] = true;
+    if (first || web[String(r[2]) + '|' + String(r[4]) + '|' + Number(r[5])]) return;
+    emailOrder('Order #' + id, String(r[2]), String(r[3]), '', String(r[4]), Number(r[5]) || 0, String(r[1]));
+  });
+  // Forget orders that were cleared from the sheet, so the list stays small.
+  Object.keys(seen).forEach(function (id) { if (!still[id]) delete seen[id]; });
+  props.setProperty('seenOrders', JSON.stringify(seen));
+}
+
+function clean(v, max) {
+  return String(v || '').replace(/[<>]/g, '').trim().slice(0, max);
+}
+
+function page(title, text, back) {
+  var html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<div style="font-family:system-ui,sans-serif;max-width:520px;margin:12vh auto;padding:24px;border-radius:16px;' +
+    'background:#1d1512;color:#fff3e8;text-align:center">' +
+    '<div style="font-size:56px">🔥</div><h1 style="margin:8px 0">' + title + '</h1><p style="font-size:17px;line-height:1.5">' + text + '</p>' +
+    (back ? '<p><a href="' + back + '" target="_top" style="display:inline-block;margin-top:12px;padding:12px 20px;border-radius:999px;' +
+      'background:linear-gradient(135deg,#ff8a1f,#ff3d2e);color:#fff;text-decoration:none;font-weight:700">Back to the restaurant</a></p>' : '') +
+    '</div>';
+  return HtmlService.createHtmlOutput(html).setTitle('Burhanuddin BBQ Restaurant')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* ---------- The public shop page (what customers see) ---------- */
+function shopHtml() {
+  return `<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c0a;--card:#1d1512;--line:#3a2a22;--text:#fff3e8;--muted:#c9ab95;--fire:#ff8a1f;--fire2:#ff3d2e;--ok:#3ddc84}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Fredoka,system-ui,sans-serif}
+[hidden]{display:none!important}
+header{padding:22px 16px 14px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#4a1a0a 0%,var(--bg) 70%)}
+h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(20px,6vw,40px);margin:0;letter-spacing:.5px;text-shadow:0 0 18px rgba(255,120,30,.55)}
+.tag{color:var(--muted);margin:4px 0 0}
+main{max-width:760px;margin:0 auto;padding:0 16px 140px}
+.deals{display:flex;gap:10px;overflow-x:auto;padding:6px 0 4px;scroll-snap-type:x mandatory}
+.deal{flex:0 0 82%;scroll-snap-align:start;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#ff8a1f,#ff3d2e);color:#fff}
+.deal b{display:block;font-size:19px}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:var(--bg)}
+.nav a{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:700}
+h2{font-family:Bungee,sans-serif;font-weight:400;font-size:22px;margin:22px 0 10px;color:var(--fire)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.emoji{font-size:44px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,120,30,.5))}
+.name{font-weight:700;font-size:18px}.desc{color:var(--muted);font-size:14px;flex:1}
+.ribbon{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#3a1d10;color:#ffb070}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-weight:700;font-size:18px}.was{color:var(--muted);text-decoration:line-through;font-size:14px;margin-left:6px}
+.step{display:flex;align-items:center;gap:8px}
+button{font:inherit;cursor:pointer;border:0}
+.btn{min-width:40px;height:40px;border-radius:12px;background:#2c201b;color:var(--text);font-size:20px;font-weight:700}
+.add{padding:0 16px;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;font-size:16px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(18,12,10,.96);border-top:1px solid var(--line)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.big{flex:1;height:50px;border-radius:999px;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;font-weight:700;font-size:17px;box-shadow:0 0 22px rgba(255,90,30,.45)}
+.big:disabled{opacity:.45;box-shadow:none}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.panel{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px 24px}
+.panel h3{font-family:Bungee,sans-serif;font-weight:400;margin:0 0 10px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#120c0a;color:var(--text);font:inherit}
+.err{color:#ff7a6b;margin:10px 0 0}
+.steps{display:flex;justify-content:space-between;margin:16px 0}
+.steps div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.steps span{display:block;font-size:28px;opacity:.3}
+.steps .on span{opacity:1}.steps .on{color:var(--text);font-weight:700}
+.link{background:none;color:var(--muted);text-decoration:underline;margin-top:12px}
+</style>
+<header><h1>🔥 Burhanuddin BBQ 🔥</h1><p class="tag">Hot off the grill, straight to your door</p></header>
+<main>
+  <div class="deals" id="deals"></div>
+  <nav class="nav" id="nav"></nav>
+  <div id="menu"><p class="tag">Lighting the grill…</p></div>
+</main>
+<div class="bar"><div class="in"><div><div class="tag" style="margin:0" id="count">Cart is empty</div><b id="sum">Rs 0</b></div><button class="big" id="go" disabled>Order now</button></div></div>
+
+<div class="sheet" id="checkout" hidden><div class="panel">
+  <h3>Your order</h3><div id="lines"></div>
+  <div class="line"><b>Total</b><b id="total"></b></div>
+  <label for="nm">Your name</label><input id="nm" maxlength="60" autocomplete="name">
+  <label for="ad">Delivery address</label><textarea id="ad" rows="2" maxlength="160" autocomplete="street-address"></textarea>
+  <label for="ph">Phone (so the rider can call)</label><input id="ph" maxlength="30" inputmode="tel" autocomplete="tel">
+  <p class="err" id="err" hidden></p>
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" style="padding:0 16px" id="back">Back</button><button class="big" id="send">Send to the kitchen 🔥</button></div>
+</div></div>
+
+<div class="sheet" id="track" hidden><div class="panel" style="text-align:center">
+  <div style="font-size:56px">🔥</div><h3>Order received!</h3>
+  <p id="tsum"></p>
+  <div class="steps" id="steps"></div>
+  <p class="tag" id="tmsg">The kitchen will start soon.</p>
+  <button class="link" id="again">Order something else</button>
+</div></div>
+
+<script>
+var menu = [], cart = {}, token = '', timer = null;
+var STEPS = [['New','🧾','Got it'],['Cooking','🔥','Cooking'],['Ready','🍱','Ready'],['On the way','🛵','On the way'],['Delivered','🏠','Delivered']];
+function $(id){return document.getElementById(id);}
+function el(tag, cls, text){var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e;}
+function rs(n){return 'Rs ' + Number(n).toLocaleString();}
+
+google.script.run.withSuccessHandler(function(shop){
+  menu = shop.menu || [];
+  var dl = $('deals');
+  (shop.deals||[]).forEach(function(d){var c=el('div','deal'); c.appendChild(el('b',null,d.emoji+' '+d.title)); c.appendChild(el('span',null,d.sub)); dl.appendChild(c);});
+  render();
+  try { var t = localStorage.getItem('bbqToken'); if (t) { token = t; showTrack(localStorage.getItem('bbqSum') || ''); } } catch(e) {}
+}).withFailureHandler(function(){ $('menu').textContent = 'The menu could not load. Please refresh the page.'; }).getShop();
+
+function render(){
+  var box=$('menu'), nav=$('nav'); box.textContent=''; nav.textContent='';
+  var secs=[]; menu.forEach(function(m){ if(secs.indexOf(m.section)<0) secs.push(m.section); });
+  secs.forEach(function(s, i){
+    var a=el('a',null,s); a.href='#s'+i; nav.appendChild(a);
+    var h=el('h2',null,s); h.id='s'+i; box.appendChild(h);
+    var g=el('div','grid'); box.appendChild(g);
+    menu.filter(function(m){return m.section===s;}).forEach(function(m){
+      var c=el('div','item');
+      c.appendChild(el('div','emoji',m.emoji));
+      if(m.off>0) c.appendChild(el('span','ribbon',rs(m.off)+' OFF')); else if(m.tag) c.appendChild(el('span','ribbon',m.tag));
+      c.appendChild(el('div','name',m.name));
+      if(m.description) c.appendChild(el('div','desc',m.description));
+      var r=el('div','row'), p=el('div'); p.appendChild(el('span','price',rs(m.price))); if(m.off>0) p.appendChild(el('span','was',rs(m.was)));
+      r.appendChild(p); r.appendChild(stepper(m)); c.appendChild(r); g.appendChild(c);
+    });
+  });
+  bar();
+}
+function stepper(m){
+  var w=el('div','step'), q=cart[m.id]||0;
+  if(!q){var b=el('button','btn add','Add'); b.onclick=function(){cart[m.id]=1; render();}; w.appendChild(b); return w;}
+  var minus=el('button','btn','−'); minus.setAttribute('aria-label','One less '+m.name); minus.onclick=function(){cart[m.id]=q-1; if(!cart[m.id]) delete cart[m.id]; render();};
+  var plus=el('button','btn','+'); plus.setAttribute('aria-label','One more '+m.name); plus.onclick=function(){cart[m.id]=Math.min(50,q+1); render();};
+  w.appendChild(minus); w.appendChild(el('b',null,String(q))); w.appendChild(plus); return w;
+}
+function totals(){var n=0,t=0; menu.forEach(function(m){var q=cart[m.id]||0; n+=q; t+=q*m.price;}); return {n:n,t:t};}
+function bar(){var x=totals(); $('count').textContent = x.n ? x.n+' item'+(x.n>1?'s':'')+' in cart' : 'Cart is empty'; $('sum').textContent=rs(x.t); $('go').disabled=!x.n;}
+
+$('go').onclick=function(){
+  var l=$('lines'); l.textContent='';
+  menu.forEach(function(m){var q=cart[m.id]; if(!q) return; var r=el('div','line'); r.appendChild(el('span',null,q+' × '+m.emoji+' '+m.name)); r.appendChild(el('span',null,rs(q*m.price))); l.appendChild(r);});
+  $('total').textContent=rs(totals().t); $('err').hidden=true; $('checkout').hidden=false;
+  try { $('nm').value = $('nm').value || localStorage.getItem('bbqName') || ''; $('ad').value = $('ad').value || localStorage.getItem('bbqAddr') || ''; $('ph').value = $('ph').value || localStorage.getItem('bbqPhone') || ''; } catch(e) {}
+};
+$('back').onclick=function(){$('checkout').hidden=true;};
+$('send').onclick=function(){
+  var name=$('nm').value.trim(), addr=$('ad').value.trim(), phone=$('ph').value.trim();
+  if(!name||!addr){ $('err').textContent='Please write your name and address.'; $('err').hidden=false; return; }
+  if(phone.replace(/\\D/g,'').length<10){ $('err').textContent='Please write your phone number so the rider can call you.'; $('err').hidden=false; return; }
+  var items=Object.keys(cart).map(function(id){return id+':'+cart[id];}).join(',');
+  var b=$('send'); b.disabled=true; b.textContent='Sending…';
+  google.script.run.withSuccessHandler(function(r){
+    b.disabled=false; b.textContent='Send to the kitchen 🔥';
+    if(!r||!r.ok){ $('err').textContent=(r&&r.error)||'Something went wrong. Please try again.'; $('err').hidden=false; return; }
+    try { localStorage.setItem('bbqName',name); localStorage.setItem('bbqAddr',addr); localStorage.setItem('bbqPhone',phone); localStorage.setItem('bbqToken',r.token); localStorage.setItem('bbqSum',r.items+' · '+rs(r.total)); } catch(e) {}
+    token=r.token; cart={}; render(); $('checkout').hidden=true; showTrack(r.items+' · '+rs(r.total));
+  }).withFailureHandler(function(){ b.disabled=false; b.textContent='Send to the kitchen 🔥'; $('err').textContent='Could not reach the kitchen. Please try again.'; $('err').hidden=false; })
+    .placeOrder({name:name,address:addr,phone:phone,items:items});
+};
+function showTrack(sum){ $('tsum').textContent=sum; paint('New',''); $('track').hidden=false; poll(); }
+function poll(){
+  clearTimeout(timer);
+  google.script.run.withSuccessHandler(function(s){ paint(s.status, s.rider); if(s.status!=='Delivered') timer=setTimeout(poll,10000); })
+    .withFailureHandler(function(){ timer=setTimeout(poll,20000); }).getStatus(token);
+}
+function paint(status, rider){
+  var at=0; STEPS.forEach(function(s,i){ if(s[0]===status) at=i; });
+  var box=$('steps'); box.textContent='';
+  STEPS.forEach(function(s,i){var d=el('div',i<=at?'on':''); d.appendChild(el('span',null,s[1])); d.appendChild(document.createTextNode(s[2])); box.appendChild(d);});
+  var msg=['The kitchen will start soon.','Your food is on the grill!','Packed and ready.','The rider'+(rider?' ('+rider+')':'')+' is on the way!','Delivered. Enjoy your meal! 😋'][at];
+  $('tmsg').textContent=msg;
+}
+$('again').onclick=function(){ clearTimeout(timer); try{localStorage.removeItem('bbqToken');}catch(e){} token=''; $('track').hidden=true; };
+</script>
+`;
+}

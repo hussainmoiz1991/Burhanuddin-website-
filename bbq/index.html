@@ -14,6 +14,20 @@ body{display:flex;flex-direction:column}
 .top a:hover{background:#ffffff22}
 .top a.full{background:#ffc21a;color:#0b1b3f}
 iframe{flex:1;border:0;width:100%;display:block}
+.welcome{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,#3a1a0e,#120c0a 70%);transition:opacity .6s,visibility .6s}
+.welcome.gone{opacity:0;visibility:hidden}
+#spr{position:absolute;inset:0;width:100%;height:100%}
+.wbox{position:relative;text-align:center;color:#fff3e8;padding:24px;animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}
+.wbox small{display:block;font:18px "Lilita One",sans-serif;color:#ffc21a;letter-spacing:.02em}
+.wbox h1{font:clamp(38px,9vw,72px)/1.02 "Lilita One",sans-serif;margin:8px 0 10px;text-wrap:balance;background:linear-gradient(#ffd35a,#ff8a1f 55%,#ff3d2e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #5a1d0a)}
+.wbox p{font:18px/1.4 system-ui,sans-serif;margin:0 auto 22px;max-width:30ch;color:#f3d9c4}
+.go{font:22px "Lilita One",sans-serif;background:#ff8a1f;color:#120c0a;border:3px solid #fff3e8;border-radius:18px;padding:12px 28px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #7a2a0a;animation:pulse 1.4s 1s ease-in-out infinite}
+.go:focus-visible{outline:4px solid #ffc21a;outline-offset:3px}
+.flame{width:84px;height:84px;margin:0 auto 4px;animation:flick .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes flick{to{transform:scaleY(1.12) scaleX(.94)}}
+@media(prefers-reduced-motion:reduce){.wbox,.go,.flame{animation:none}}
 </style>
 </head>
 <body>
@@ -22,5 +36,33 @@ iframe{flex:1;border:0;width:100%;display:block}
  <a class="full" href="https://script.google.com/macros/s/AKfycbxkHrbhxmoSEyvWBwm-KRevCIm_A3quJDHYyk49Bq7oT3ULMQVmisOmL686zXLhPYUswQ/exec" target="_blank" rel="noopener">Open full page</a>
 </div>
 <iframe src="https://script.google.com/macros/s/AKfycbxkHrbhxmoSEyvWBwm-KRevCIm_A3quJDHYyk49Bq7oT3ULMQVmisOmL686zXLhPYUswQ/exec" title="Burhanuddin BBQ Restaurant shop" allow="clipboard-write"></iframe>
+<div class="welcome" id="welcome" role="dialog" aria-label="Welcome">
+ <canvas id="spr" aria-hidden="true"></canvas>
+ <div class="wbox">
+  <svg class="flame" viewBox="0 0 84 84" aria-hidden="true"><path d="M42 6c6 16 22 24 22 44a22 22 0 0 1-44 0c0-10 6-16 10-22 2 8 6 12 10 12-4-14 0-24 2-34z" fill="#ff8a1f"/><path d="M42 40c4 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-10 6-14 2 4 4 6 6 6-2-6 0-10 0-14z" fill="#ffd35a"/></svg>
+  <small>Hi! Welcome to</small>
+  <h1>Burhanuddin BBQ Restaurant</h1>
+  <p>Hot Malai Boti, Tikka and Paratha, made with love. Pick your food and we start the grill!</p>
+  <button class="go" id="go">Start ordering</button>
+ </div>
+</div>
+<script>
+{
+const w=document.getElementById("welcome"),c=document.getElementById("spr"),x=c.getContext("2d");
+const cols=["#ffc21a","#ff8a1f","#ff3d2e","#3ddc84","#3d8bff","#ff6fb5","#fff3e8"];
+let W,H,parts=[],run=true;
+const size=()=>{const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};
+size();addEventListener("resize",size);
+const make=top=>({x:Math.random()*W,y:top?-20:Math.random()*H,v:1.2+Math.random()*2.6,s:Math.random()*Math.PI,r:(Math.random()-.5)*.2,l:6+Math.random()*8,c:cols[Math.random()*cols.length|0],dot:Math.random()<.3});
+for(let i=0;i<Math.min(160,W/5);i++)parts.push(make(false));
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tick=()=>{if(!run)return;x.clearRect(0,0,W,H);for(const p of parts){p.y+=p.v;p.s+=p.r;p.x+=Math.sin(p.y/40)*.5;if(p.y>H+20)Object.assign(p,make(true));x.save();x.translate(p.x,p.y);x.rotate(p.s);x.fillStyle=p.c;if(p.dot){x.beginPath();x.arc(0,0,3,0,7);x.fill()}else{x.beginPath();x.roundRect?x.roundRect(-p.l/2,-2,p.l,4,2):x.rect(-p.l/2,-2,p.l,4);x.fill()}x.restore()}if(!still)requestAnimationFrame(tick)};
+tick();
+const close=()=>{w.classList.add("gone");setTimeout(()=>{run=false},700)};
+document.getElementById("go").onclick=close;
+addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Enter")close()});
+document.getElementById("go").focus();
+}
+</script>
 </body>
 </html>

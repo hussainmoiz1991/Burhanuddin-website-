@@ -251,8 +251,28 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
 .steps span{display:block;font-size:28px;opacity:.3}
 .steps .on span{opacity:1}.steps .on{color:var(--text);font-weight:700}
 .link{background:none;color:var(--muted);text-decoration:underline;margin-top:12px}
+/* extra cool */
+header{position:relative;overflow:hidden}
+#embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header h1,header p{position:relative}
+h1{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 12px rgba(255,120,30,.5)}to{text-shadow:0 0 26px rgba(255,80,20,.95),0 0 4px #ffd35a}}
+.item{transition:transform .2s,box-shadow .2s,border-color .2s}
+.item:hover{transform:translateY(-4px);border-color:var(--fire);box-shadow:0 10px 28px rgba(255,100,30,.35)}
+.item:hover .emoji{animation:wiggle .5s ease-in-out}
+@keyframes wiggle{25%{transform:rotate(-12deg) scale(1.15)}75%{transform:rotate(12deg) scale(1.15)}}
+.big:not(:disabled){background:linear-gradient(90deg,#ff8a1f,#ff3d2e,#ffb347,#ff8a1f);background-size:300% 100%;animation:lava 3s linear infinite}
+@keyframes lava{to{background-position:-300% 0}}
+.fly{position:fixed;z-index:99;font-size:44px;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.4,.7,1),opacity .7s}
+.bar.bump{animation:bump .4s}
+@keyframes bump{40%{transform:translateY(-8px)}}
+.party{position:fixed;top:-50px;z-index:100;font-size:30px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.steps .on:last-of-type span,.steps .now span{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.3)}}
+@media(prefers-reduced-motion:reduce){h1,.big,.steps span{animation:none!important}.fly,.party,#embers{display:none}}
 </style>
-<header><h1>🔥 Burhanuddin BBQ 🔥</h1><p class="tag">Hot off the grill, straight to your door</p></header>
+<header><canvas id="embers"></canvas><h1>🔥 Burhanuddin BBQ 🔥</h1><p class="tag">Hot off the grill, straight to your door</p></header>
 <main>
   <div class="deals" id="deals"></div>
   <nav class="nav" id="nav"></nav>
@@ -339,7 +359,7 @@ $('send').onclick=function(){
     b.disabled=false; b.textContent='Send to the kitchen 🔥';
     if(!r||!r.ok){ $('err').textContent=(r&&r.error)||'Something went wrong. Please try again.'; $('err').hidden=false; return; }
     try { localStorage.setItem('bbqName',name); localStorage.setItem('bbqAddr',addr); localStorage.setItem('bbqPhone',phone); localStorage.setItem('bbqToken',r.token); localStorage.setItem('bbqSum',r.items+' · '+rs(r.total)); } catch(e) {}
-    token=r.token; cart={}; render(); $('checkout').hidden=true; showTrack(r.items+' · '+rs(r.total));
+    token=r.token; cart={}; render(); party(); $('checkout').hidden=true; showTrack(r.items+' · '+rs(r.total));
   }).withFailureHandler(function(){ b.disabled=false; b.textContent='Send to the kitchen 🔥'; $('err').textContent='Could not reach the kitchen. Please try again.'; $('err').hidden=false; })
     .placeOrder({name:name,address:addr,phone:phone,items:items});
 };
@@ -355,6 +375,27 @@ function paint(status, rider){
   STEPS.forEach(function(s,i){var d=el('div',i<=at?'on':''); d.appendChild(el('span',null,s[1])); d.appendChild(document.createTextNode(s[2])); box.appendChild(d);});
   var msg=['The kitchen will start soon.','Your food is on the grill!','Packed and ready.','The rider'+(rider?' ('+rider+')':'')+' is on the way!','Delivered. Enjoy your meal! 😋'][at];
   $('tmsg').textContent=msg;
+}
+/* extra cool: embers, flying food, party */
+(function(){
+  var c=$('embers'),x=c.getContext('2d'),W=0,H=0,ps=[];
+  function size(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;}
+  size();window.addEventListener('resize',size);
+  for(var i=0;i<40;i++)ps.push({x:Math.random()*W,y:Math.random()*H,v:.3+Math.random()*1.2,r:1+Math.random()*2.5,a:Math.random()});
+  (function tick(){x.clearRect(0,0,W,H);ps.forEach(function(p){p.y-=p.v;p.x+=Math.sin(p.y/20)*.4;if(p.y<-5){p.y=H+5;p.x=Math.random()*W;}x.fillStyle='rgba(255,'+(120+Math.floor(p.a*100))+',40,'+(0.4+p.a*0.6)+')';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();});requestAnimationFrame(tick);})();
+})();
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button');
+  if(!b||!(b.classList.contains('add')||b.textContent==='+'))return;
+  var it=b.closest('.item'); if(!it)return;
+  var em=it.querySelector('.emoji'), r=em.getBoundingClientRect(), t=$('sum').getBoundingClientRect();
+  var f=el('div','fly',em.textContent); f.style.left=r.left+'px'; f.style.top=r.top+'px'; document.body.appendChild(f);
+  requestAnimationFrame(function(){f.style.transform='translate('+(t.left-r.left)+'px,'+(t.top-r.top)+'px) scale(.3)';f.style.opacity='.2';});
+  setTimeout(function(){f.remove();var bar=document.querySelector('.bar');bar.classList.remove('bump');void bar.offsetWidth;bar.classList.add('bump');},700);
+},true);
+function party(){
+  var foods=['🍢','🍗','🔥','🫓','🥤','🎉','⭐','🍮'];
+  for(var i=0;i<40;i++){var d=el('div','party',foods[i%foods.length]);d.style.left=Math.random()*100+'vw';d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(d);(function(n){setTimeout(function(){n.remove();},4500);})(d);}
 }
 $('again').onclick=function(){ clearTimeout(timer); try{localStorage.removeItem('bbqToken');}catch(e){} token=''; $('track').hidden=true; };
 </script>

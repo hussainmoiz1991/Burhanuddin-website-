@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Burhanuddin's Website</title>
 <meta http-equiv="Cache-Control" content="no-cache">
-<!-- version 4: favourites -->
+<!-- version 5: bbq banner -->
 <meta name="description" content="Burhanuddin's super-fast website: my projects, my photos and maths fun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -128,6 +128,13 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 .pad{animation:bob 2s ease-in-out infinite}
 @keyframes vroom{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.bbq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;margin-top:22px;padding:22px clamp(18px,3vw,32px);border-radius:26px;background:radial-gradient(circle at 15% 50%,#5a210c,#1d1512 70%);color:#fff3e8;text-decoration:none;border:3px solid #0b1b3f;box-shadow:0 6px 0 #0b1b3f}
+.bbq svg{width:86px;height:86px;animation:flick .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+.bbq h3{font-size:clamp(24px,3.4vw,34px);color:#ffb347;margin:0 0 4px}
+.bbq p{margin:0;color:#f3d9c4}
+.bbq .btn{background:#ff8a1f;color:#120c0a;white-space:nowrap}
+@keyframes flick{to{transform:scaleY(1.1) scaleX(.94)}}
+@media(max-width:640px){.bbq{grid-template-columns:minmax(0,1fr);text-align:center}.bbq svg{margin:0 auto}.bbq .btn{justify-self:center}}
 footer{background:var(--deep);color:#fff;text-align:center;padding:28px 16px;font-weight:700}
 footer p{margin:0 auto}
 @media(max-width:760px){
@@ -222,9 +229,14 @@ footer p{margin:0 auto}
  </div>
  <div class="band"><div class="wrap grid">
   <a class="card" href="#about" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#1f5fe0"/><path d="M18 28h20M28 18v20" stroke="#ffc21a" stroke-width="6" stroke-linecap="round"/></svg><h3>About me</h3><p class="muted">Who I am, what I love, and a speed maths game.</p></a>
-  <a class="card" href="#projects" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#e63946"/><rect x="18" y="12" width="20" height="32" rx="4" fill="#fff"/><circle cx="28" cy="38" r="2.5" fill="#e63946"/></svg><h3>My projects</h3><p class="muted">Apps and games I am building. More coming soon.</p></a>
+  <a class="card" href="#projects" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#e63946"/><rect x="18" y="12" width="20" height="32" rx="4" fill="#fff"/><circle cx="28" cy="38" r="2.5" fill="#e63946"/></svg><h3>My projects</h3><p class="muted">My BBQ restaurant app is open! More coming soon.</p></a>
   <a class="card" href="#photos" style="text-decoration:none;color:inherit"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="4" width="48" height="48" rx="14" fill="#36b24a"/><rect x="13" y="17" width="30" height="22" rx="4" fill="#fff"/><path d="M15 37l9-10 7 7 4-4 6 7z" fill="#36b24a"/><circle cx="35" cy="23" r="3" fill="#ffc21a"/></svg><h3>Photos</h3><p class="muted">Me, my sister Insiya, and our adventures.</p></a>
- </div></div>
+ </div>
+ <div class="wrap"><a class="bbq" href="bbq/">
+  <svg viewBox="0 0 84 84" aria-hidden="true"><path d="M42 6c6 16 22 24 22 44a22 22 0 0 1-44 0c0-10 6-16 10-22 2 8 6 12 10 12-4-14 0-24 2-34z" fill="#ff8a1f"/><path d="M42 40c4 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-10 6-14 2 4 4 6 6 6-2-6 0-10 0-14z" fill="#ffd35a"/></svg>
+  <div><h3>Burhanuddin BBQ Restaurant is open!</h3><p>My food delivery app. Malai Boti, Tikka, Paratha, Kheer and more, cooked hot and delivered to your door.</p></div>
+  <span class="btn">Order now</span>
+ </a></div></div>
  <div class="favs"><div class="in"><div class="wrap">
   <h2>My <span class="rainbow">favourite</span> things</h2>
   <div class="grid" style="margin-top:18px">

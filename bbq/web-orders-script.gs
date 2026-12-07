@@ -38,7 +38,8 @@ function readMenu() {
   return rows.filter(function (r) { return r[1]; }).map(function (r) {
     var was = Number(r[3]) || 0, off = Math.max(0, Number(r[7]) || 0);
     return { id: String(r[0]), name: String(r[1]), emoji: String(r[2] || '🍽️'), was: was, off: off,
-      price: Math.max(0, was - off), description: String(r[4] || ''), section: String(r[5] || 'Menu'), tag: String(r[6] || '') };
+      price: Math.max(0, was - off), description: String(r[4] || ''), section: String(r[5] || 'Menu'), tag: String(r[6] || ''),
+      photo: /^https:\/\/[^\s"'<>]+$/.test(String(r[8] || '').trim()) ? String(r[8]).trim() : '' };
   });
 }
 
@@ -227,6 +228,9 @@ h2{font-family:Bungee,sans-serif;font-weight:400;font-size:22px;margin:22px 0 10
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
 .emoji{font-size:44px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,120,30,.5))}
+.photo{width:calc(100% + 28px);margin:-14px -14px 4px;aspect-ratio:4/3;object-fit:cover;border-radius:18px 18px 0 0;display:block;transition:transform .3s}
+.item{overflow:hidden}.item:hover .photo{transform:scale(1.05)}
+.emoji.small{position:absolute;opacity:0;pointer-events:none}
 .name{font-weight:700;font-size:18px}.desc{color:var(--muted);font-size:14px;flex:1}
 .ribbon{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#3a1d10;color:#ffb070}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -322,7 +326,8 @@ function render(){
     var g=el('div','grid'); box.appendChild(g);
     menu.filter(function(m){return m.section===s;}).forEach(function(m){
       var c=el('div','item');
-      c.appendChild(el('div','emoji',m.emoji));
+      if(m.photo){var im=el('img','photo'); im.src=m.photo; im.alt=m.name; im.loading='lazy'; c.appendChild(im);}
+      c.appendChild(el('div','emoji'+(m.photo?' small':''),m.emoji));
       if(m.off>0) c.appendChild(el('span','ribbon',rs(m.off)+' OFF')); else if(m.tag) c.appendChild(el('span','ribbon',m.tag));
       c.appendChild(el('div','name',m.name));
       if(m.description) c.appendChild(el('div','desc',m.description));

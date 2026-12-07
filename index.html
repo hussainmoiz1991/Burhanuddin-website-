@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Burhanuddin's Website</title>
 <meta http-equiv="Cache-Control" content="no-cache">
-<!-- version 5: bbq banner -->
+<!-- version 6: extra cool -->
 <meta name="description" content="Burhanuddin's super-fast website: my projects, my photos and maths fun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -135,6 +135,24 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 .bbq .btn{background:#ff8a1f;color:#120c0a;white-space:nowrap}
 @keyframes flick{to{transform:scaleY(1.1) scaleX(.94)}}
 @media(max-width:640px){.bbq{grid-template-columns:minmax(0,1fr);text-align:center}.bbq svg{margin:0 auto}.bbq .btn{justify-self:center}}
+/* cooler style */
+a.card,.fav{transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s}
+a.card:hover,.fav:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 12px 0 var(--deep),0 0 0 4px #ffc21a,0 0 30px #ffc21a88}
+.bbq{transition:transform .25s}.bbq:hover{transform:scale(1.02)}
+.boy{cursor:pointer}.boy.jump{animation:jump .9s cubic-bezier(.3,.7,.4,1) both}
+@keyframes jump{0%{transform:translateX(-50%)}30%{transform:translateX(-50%) translateY(-120px) rotate(-180deg)}60%{transform:translateX(-50%) translateY(-120px) rotate(-360deg)}85%{transform:translateX(-50%) translateY(8px) scaleY(.92)}100%{transform:translateX(-50%)}}
+.zoom{position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-6deg);font:34px "Lilita One",sans-serif;color:#ffc21a;-webkit-text-stroke:2px #0b1b3f;opacity:0;pointer-events:none;z-index:4}
+.zoom.on{animation:zoomtxt .9s ease-out}
+@keyframes zoomtxt{0%{opacity:0;transform:translateX(-50%) scale(.4)}30%{opacity:1;transform:translateX(-50%) scale(1.2) rotate(-6deg)}100%{opacity:0;transform:translateX(-50%) translateY(-40px) scale(1)}}
+.tapme{position:absolute;right:4%;bottom:46%;font:16px "Lilita One",sans-serif;background:#ffc21a;color:#0b1b3f;border:3px solid #0b1b3f;border-radius:999px;padding:4px 12px;z-index:4;animation:bob 1.4s ease-in-out infinite;pointer-events:none}
+.streak{position:absolute;z-index:1;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff);pointer-events:none;animation:streak .7s linear forwards}
+@keyframes streak{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.spark{position:fixed;width:10px;height:10px;pointer-events:none;z-index:60;border-radius:50%;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+h2{background:linear-gradient(90deg,var(--ink) 40%,#1f8bff 50%,var(--ink) 60%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.game h2{background:none;color:#fff;animation:none}
+@keyframes shine{from{background-position:100% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.spark,.streak{display:none}h2{animation:none}}
 footer{background:var(--deep);color:#fff;text-align:center;padding:28px 16px;font-weight:700}
 footer p{margin:0 auto}
 @media(max-width:760px){
@@ -191,6 +209,7 @@ footer p{margin:0 auto}
    </div>
    <div class="boybox">
     <svg class="speed" viewBox="0 0 300 200" aria-hidden="true"><g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M20 40h200"/><path d="M60 90h230"/><path d="M0 140h210"/><path d="M80 180h150"/></g></svg>
+    <span class="tapme" id="tapme">Tap me!</span><span class="zoom" id="zoom">ZOOM!</span>
     <svg class="boy" viewBox="0 0 300 420" role="img" aria-label="Cartoon Burhanuddin waving hello">
      <ellipse cx="150" cy="408" rx="96" ry="12" fill="#0b1b3f" opacity=".25"/>
      <!-- legs and sneakers -->
@@ -389,6 +408,19 @@ const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tick=()=>{if(!on)return;x.clearRect(0,0,W,H);for(const p of parts){if(!still){p.y+=p.v;p.s+=p.r;p.x+=Math.sin(p.y/40)*.5}if(p.y>H+20){p.y=-20;p.x=Math.random()*W}x.save();x.translate(p.x,p.y);x.rotate(p.s);x.fillStyle=p.c;x.beginPath();if(p.dot)x.arc(0,0,3,0,7);else x.rect(-p.l/2,-2,p.l,4);x.fill();x.restore()}requestAnimationFrame(tick)};tick();
 const close=()=>{wb.classList.add("gone");try{sessionStorage.setItem("wbSeen","1")}catch(e){}setTimeout(()=>{on=false;wb.remove()},700)};
 $("wbgo").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape"&&on)close()});$("wbgo").focus();}}
+
+// ===== Extra cool stuff =====
+{const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ac=null;const beep=(f=880,t=.12)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*2,ac.currentTime+t);g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}};
+document.addEventListener("click",e=>{if(e.target.closest(".ring"))beep(988,.15)});
+const cols=["#ff3b3b","#ff9f1a","#ffd400","#36b24a","#1f8bff","#7b4dff","#ff4fb0"];let last=0;
+const spark=(x,y,n=1)=>{if(still)return;for(let i=0;i<n;i++){const d=document.createElement("i");d.className="spark";d.style.left=x-5+"px";d.style.top=y-5+"px";d.style.background=cols[Math.random()*cols.length|0];d.style.setProperty("--dx",(Math.random()-.5)*60+"px");d.style.setProperty("--dy",(Math.random()*40+10)+"px");document.body.appendChild(d);setTimeout(()=>d.remove(),700)}};
+addEventListener("pointermove",e=>{const t=performance.now();if(t-last>35){last=t;spark(e.clientX,e.clientY)}},{passive:true});
+addEventListener("pointerdown",e=>spark(e.clientX,e.clientY,10),{passive:true});
+const boy=document.querySelector(".boy"),zoom=$("zoom"),tap=$("tapme");
+boy.addEventListener("click",()=>{if(tap)tap.remove();boy.style.animation="none";void boy.offsetWidth;boy.style.animation="";boy.classList.remove("jump");void boy.offsetWidth;boy.classList.add("jump");zoom.classList.remove("on");void zoom.offsetWidth;zoom.classList.add("on");beep(440,.35);addRing(1)});
+const hero=document.querySelector(".hero");
+if(!still)setInterval(()=>{if(!hero.offsetParent)return;const st=document.createElement("i");st.className="streak";st.style.top=(15+Math.random()*55)+"%";st.style.width=(120+Math.random()*200)+"px";hero.appendChild(st);setTimeout(()=>st.remove(),800)},1400);}
 
 // ===== Tabs (hash routing) =====
 const views=["home","about","projects","photos"];

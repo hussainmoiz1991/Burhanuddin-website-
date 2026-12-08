@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Burhanuddin's Website</title>
 <meta http-equiv="Cache-Control" content="no-cache">
-<!-- version 6: extra cool -->
+<!-- version 7: interests -->
 <meta name="description" content="Burhanuddin's super-fast website: my projects, my photos and maths fun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -153,6 +153,42 @@ h2{background:linear-gradient(90deg,var(--ink) 40%,#1f8bff 50%,var(--ink) 60%);b
 .game h2{background:none;color:#fff;animation:none}
 @keyframes shine{from{background-position:100% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.spark,.streak{display:none}h2{animation:none}}
+/* interests page */
+.ib{padding:clamp(28px,4vw,56px) max(5vw,16px);position:relative;overflow:hidden}
+.ib .wrap{position:relative;z-index:1}
+.ib h2{background:none;animation:none}
+.ib p.lead{font-size:18px;font-weight:700;max-width:56ch}
+.uno{background:radial-gradient(circle at 30% 20%,#e8212b,#7d0b10 75%);color:#fff}
+.uno h2{color:#ffd500;-webkit-text-stroke:2px #1a1a1a;font-size:clamp(36px,6vw,56px)}
+.fan{display:flex;justify-content:center;margin:24px 0 10px;min-height:190px}
+.uc{width:110px;height:166px;border-radius:14px;background:#fff;padding:8px;margin:0 -18px;box-shadow:0 8px 18px #0006;transform-origin:50% 120%;transition:transform .3s;cursor:pointer;border:0}
+.uc i{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;font:800 58px "Lilita One",sans-serif;color:#fff;font-style:normal;position:relative;overflow:hidden}
+.uc i::before{content:"";position:absolute;width:74%;height:58%;border-radius:50%;background:#fff;transform:rotate(-30deg)}
+.uc i b{position:relative;font-weight:400;-webkit-text-stroke:2px #1a1a1a}
+.uc:nth-child(1){transform:rotate(-24deg)}.uc:nth-child(2){transform:rotate(-12deg)}.uc:nth-child(3){transform:rotate(0)}.uc:nth-child(4){transform:rotate(12deg)}.uc:nth-child(5){transform:rotate(24deg)}
+.uc:hover,.uc:focus-visible{transform:translateY(-24px) rotate(0)!important;z-index:2}
+.say{text-align:center;font:clamp(26px,4vw,36px) "Lilita One",sans-serif;color:#ffd500;min-height:44px}
+.forest{background:linear-gradient(#bfe8ff,#d8f3c4 70%);color:#173a12;padding-bottom:170px}
+:root[data-theme=dark] .forest{background:linear-gradient(#0e2a3a,#16331a 70%);color:#e8f7df}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .forest{background:linear-gradient(#0e2a3a,#16331a 70%);color:#e8f7df}}
+.forest h2{color:#2f7d1e}
+.pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:140px;z-index:0;opacity:.9}
+.vids{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px;max-width:900px}
+.vbox{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:5px solid #6b3f1d;box-shadow:0 8px 0 #3d230f;background:#000}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.paws{font-size:15px;font-weight:800}
+.ride{background:linear-gradient(#ffe7a8,#ffd166 55%,#9aa3ad 55%,#9aa3ad 100%);color:#2b1d00;padding-bottom:200px}
+.ride h2{color:#d1495b}
+.road{position:absolute;left:0;right:0;bottom:0;height:150px;background:#4a4f57;z-index:0}
+.road::after{content:"";position:absolute;left:0;right:0;top:70px;height:8px;background:repeating-linear-gradient(90deg,#fff 0 50px,transparent 50px 100px);animation:dash 1s linear infinite}
+@keyframes dash{to{background-position:-100px 0}}
+.bike{position:absolute;bottom:40px;left:-200px;width:170px;z-index:1;animation:pedal 7s linear infinite}
+@keyframes pedal{to{left:110%}}
+.wheel{animation:roll .6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes roll{to{transform:rotate(360deg)}}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;margin-top:16px}
+.tips .card{background:#fffdf5;color:#2b1d00}
+@media(prefers-reduced-motion:reduce){.bike{left:40%;animation:none}.wheel,.road::after{animation:none}}
 footer{background:var(--deep);color:#fff;text-align:center;padding:28px 16px;font-weight:700}
 footer p{margin:0 auto}
 @media(max-width:760px){
@@ -172,6 +208,7 @@ footer p{margin:0 auto}
    <a class="tab" href="#home">Home</a>
    <a class="tab" href="#about">About me</a>
    <a class="tab" href="#projects">My projects</a>
+   <a class="tab" href="#interests">My interests</a>
    <a class="tab" href="#photos">Photos</a>
   </nav>
   <div class="rings" title="Golden rings collected"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#ffc21a" stroke-width="6"/></svg><span id="rc">0</span></div>
@@ -286,9 +323,11 @@ footer p{margin:0 auto}
    <p>My name is <b>Burhanuddin</b> and I am 7 years old. I live in Karachi with my papa, my mama and my little sister Insiya, who is 3.</p>
    <p id="school">I am in school and I love learning new things.</p>
    <p>My favourite things are <b>maths</b> and <b>computers</b>. I like going fast, collecting golden rings, and making my own apps with my papa and Claude.</p>
+   <p>Oh yes, and I love <b>ice cream</b>!</p>
+   <p><a class="btn alt" href="#interests">See my interests</a></p>
    <div class="grid" style="margin-top:18px">
     <div class="card"><h3>Age</h3><p class="q" style="margin:0">7</p></div>
-    <div class="card"><h3>Loves</h3><p style="font-weight:800;font-size:20px;margin:0">Maths, computers, speed</p></div>
+    <div class="card"><h3>Loves</h3><p style="font-weight:800;font-size:20px;margin:0">Maths, computers, ice cream</p></div>
    </div>
   </div>
   <img class="portrait" src="photos/photo-shoot.jpg" alt="Burhanuddin standing with his sister Insiya in front of a carved wooden door">
@@ -312,6 +351,42 @@ footer p{margin:0 auto}
   <p class="muted">Things I am building with Papa and Claude. Each new project gets a card here.</p>
   <div class="grid" id="plist" style="margin-top:20px"></div>
  </div></div>
+</section>
+
+<!-- INTERESTS -->
+<section id="v-interests" class="view">
+ <div class="band" style="padding-bottom:0"><div class="wrap"><h2>My interests</h2><p class="muted">The things I love doing most. Tap and play!</p></div></div>
+
+ <div class="ib uno"><div class="wrap">
+  <h2>PS5 UNO</h2>
+  <p class="lead">I like playing UNO on my PS5! Match the colour or the number, and when you have one card left, shout UNO!</p>
+  <div class="fan" id="fan"></div>
+  <p class="say" id="say" aria-live="polite">Tap a card!</p>
+ </div></div>
+
+ <div class="ib forest"><div class="wrap">
+  <h2>Grizzy &amp; the Lemmings</h2>
+  <p class="lead">I love watching Grizzy the big bear and the naughty little Lemmings. They are always making trouble in the forest!</p>
+  <div class="vids">
+   <div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUn9l4gU5mkmmlC2eiVu0LHw&amp;rel=0&amp;modestbranding=1" title="Grizzy and the Lemmings videos" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  </div>
+  <p class="paws" style="margin-top:14px">More episodes: <a href="https://www.youtube.com/@GrizzylesLemmings" target="_blank" rel="noopener">Grizzy &amp; the Lemmings on YouTube</a></p>
+ </div>
+ <svg class="pines" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><g fill="#2f7d1e"><path d="M40 140l40-110 40 110z"/><path d="M150 140l30-80 30 80z"/><path d="M980 140l45-120 45 120z"/><path d="M1100 140l35-90 35 90z"/></g><g fill="#1f5c14"><path d="M90 140l35-95 35 95z"/><path d="M1040 140l32-85 32 85z"/></g></svg>
+ </div>
+
+ <div class="ib ride"><div class="wrap">
+  <h2>Riding my bicycle</h2>
+  <p class="lead">Ring ring! I love riding my bicycle fast, like a race car on the road.</p>
+  <div class="tips">
+   <div class="card"><h3>Helmet on</h3><p style="margin:0">I always wear my helmet to keep my head safe.</p></div>
+   <div class="card"><h3>Pedal fast</h3><p style="margin:0">Pedal, pedal, pedal, and zoom like the wind!</p></div>
+   <div class="card"><h3>Ring the bell</h3><p style="margin:0">Ring ring so everyone knows I am coming.</p></div>
+  </div>
+ </div>
+ <div class="road"></div>
+ <svg class="bike" viewBox="0 0 170 110" aria-hidden="true"><g class="wheel"><circle cx="35" cy="78" r="28" fill="none" stroke="#1a1a1a" stroke-width="7"/><path d="M35 50v56M7 78h56" stroke="#999" stroke-width="2"/></g><g class="wheel"><circle cx="135" cy="78" r="28" fill="none" stroke="#1a1a1a" stroke-width="7"/><path d="M135 50v56M107 78h56" stroke="#999" stroke-width="2"/></g><path d="M35 78l32-40h48l20 40M67 38l18 40h-50M85 78l30-40" fill="none" stroke="#e63946" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 30h20M110 38l6-14h14" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="85" cy="78" r="7" fill="#1a1a1a"/></svg>
+ </div>
 </section>
 
 <!-- PHOTOS -->
@@ -422,8 +497,14 @@ boy.addEventListener("click",()=>{if(tap)tap.remove();boy.style.animation="none"
 const hero=document.querySelector(".hero");
 if(!still)setInterval(()=>{if(!hero.offsetParent)return;const st=document.createElement("i");st.className="streak";st.style.top=(15+Math.random()*55)+"%";st.style.width=(120+Math.random()*200)+"px";hero.appendChild(st);setTimeout(()=>st.remove(),800)},1400);}
 
+// ===== UNO cards =====
+{const C=[["#e8212b","7"],["#ffd500","2"],["#2f9e44","5"],["#1f6feb","9"],["#1a1a1a","+4"]];
+$("fan").innerHTML=C.map(([c,n])=>`<button class="uc" aria-label="Card ${n}"><i style="background:${c}"><b style="color:${c==="#ffd500"?"#ffd500":c}">${n}</b></i></button>`).join("");
+const msgs=["UNO!","Nice move!","Draw four!","Skip!","Reverse!","I win!"];
+$("fan").addEventListener("click",e=>{if(e.target.closest(".uc"))$("say").textContent=msgs[Math.random()*msgs.length|0]});}
+
 // ===== Tabs (hash routing) =====
-const views=["home","about","projects","photos"];
+const views=["home","about","interests","projects","photos"];
 const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:"home";views.forEach(n=>$("v-"+n).classList.toggle("on",n===v));document.querySelectorAll(".tab").forEach(t=>t.toggleAttribute("aria-current",t.getAttribute("href")==="#"+v)&&t.setAttribute("aria-current","page"));window.scrollTo(0,0)};
 addEventListener("hashchange",route);route();
 }

@@ -157,7 +157,9 @@ h2{background:linear-gradient(90deg,var(--ink) 40%,#1f8bff 50%,var(--ink) 60%);b
 .ib{padding:clamp(28px,4vw,56px) max(5vw,16px);position:relative;overflow:hidden}
 .ib .wrap{position:relative;z-index:1}
 .ib h2{background:none;animation:none}
-.ib p.lead{font-size:18px;font-weight:700;max-width:56ch}
+.ib p.lead{font-size:18px;font-weight:700;max-width:56ch;margin-inline:auto;text-align:center}
+.ib h2{text-align:center}
+.paws{text-align:center;margin-inline:auto}
 .uno{background:radial-gradient(circle at 30% 20%,#e8212b,#7d0b10 75%);color:#fff}
 .uno h2{color:#ffd500;-webkit-text-stroke:2px #1a1a1a;font-size:clamp(36px,6vw,56px)}
 .fan{display:flex;justify-content:center;margin:24px 0 10px;min-height:190px}
@@ -173,7 +175,7 @@ h2{background:linear-gradient(90deg,var(--ink) 40%,#1f8bff 50%,var(--ink) 60%);b
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .forest{background:linear-gradient(#0e2a3a,#16331a 70%);color:#e8f7df}}
 .forest h2{color:#2f7d1e}
 .pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:140px;z-index:0;opacity:.9}
-.vids{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px;max-width:900px}
+.vids{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:18px auto 0;max-width:1000px}
 .vbox{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:5px solid #6b3f1d;box-shadow:0 8px 0 #3d230f;background:#000}
 .vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .paws{font-size:15px;font-weight:800}
@@ -355,7 +357,7 @@ footer p{margin:0 auto}
 
 <!-- INTERESTS -->
 <section id="v-interests" class="view">
- <div class="band" style="padding-bottom:0"><div class="wrap"><h2>My interests</h2><p class="muted">The things I love doing most. Tap and play!</p></div></div>
+ <div class="band" style="padding-bottom:0"><div class="wrap" style="text-align:center"><h2>My interests</h2><p class="muted" style="margin-inline:auto">The things I love doing most. Tap and play!</p></div></div>
 
  <div class="ib uno"><div class="wrap">
   <h2>PS5 UNO</h2>

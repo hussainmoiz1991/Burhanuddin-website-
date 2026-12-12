@@ -14,6 +14,13 @@
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  // Restaurant screen (kitchen + rider), protected by the Kitchen PIN in Settings.
+  if (p.kitchen !== undefined) {
+    return HtmlService.createHtmlOutput(kitchenHtml())
+      .setTitle('Burhanuddin BBQ Restaurant: Kitchen')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   // No order in the link: show the public shop page.
   if (!p.items) {
     return HtmlService.createHtmlOutput(shopHtml())
@@ -91,7 +98,7 @@ function saveOrder(o) {
     var tokens = sheet.getRange(2, 1, n, 1).getValues().map(function (r) { return String(r[0]); });
     if (tokens.indexOf(token) === -1) {
       var time = Utilities.formatDate(new Date(), 'Asia/Karachi', 'd MMM, h:mm a');
-      sheet.appendRow([token, time, name, address, items, total, phone, '']);
+      sheet.appendRow([token, time, name, address, items, total, phone, '', 'New', '']);
       emailOrder('Web order', name, address, phone, items, total, time);
     }
   } finally {
@@ -107,8 +114,9 @@ function getStatus(token) {
   var w = ss.getSheetByName('Web Orders');
   if (!token || !w || w.getLastRow() < 2) return { status: 'New' };
   var mine = null;
-  w.getRange(2, 1, w.getLastRow() - 1, 6).getValues().forEach(function (r) { if (String(r[0]) === token) mine = r; });
+  w.getRange(2, 1, w.getLastRow() - 1, 10).getValues().forEach(function (r) { if (String(r[0]) === token) mine = r; });
   if (!mine) return { status: 'New' };
+  if (String(mine[8] || '').trim()) return { status: String(mine[8]).trim(), rider: String(mine[9] || '') };
   var o = ss.getSheetByName('Orders');
   if (!o || o.getLastRow() < 2) return { status: 'New' };
   var found = null;
@@ -403,6 +411,154 @@ function party(){
   for(var i=0;i<40;i++){var d=el('div','party',foods[i%foods.length]);d.style.left=Math.random()*100+'vw';d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(d);(function(n){setTimeout(function(){n.remove();},4500);})(d);}
 }
 $('again').onclick=function(){ clearTimeout(timer); try{localStorage.removeItem('bbqToken');}catch(e){} token=''; $('track').hidden=true; };
+</script>
+`;
+}
+
+/* ---------- Restaurant screen: kitchen + rider, works on any phone ---------- */
+
+var STATUSES = ['New', 'Cooking', 'Ready', 'On the way', 'Delivered'];
+
+function kitchenPin() {
+  var s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Settings');
+  if (!s) return '';
+  var rows = s.getDataRange().getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === 'kitchen pin') return String(rows[i][1]).trim();
+  }
+  return '';
+}
+
+function checkPin(pin) {
+  var real = kitchenPin();
+  if (!real || String(pin || '').trim() !== real) throw new Error('Wrong PIN');
+}
+
+/* All web orders, newest first, with their status. */
+function getKitchen(pin) {
+  checkPin(pin);
+  var w = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Web Orders');
+  if (!w || w.getLastRow() < 2) return [];
+  var rows = w.getRange(2, 1, w.getLastRow() - 1, 10).getValues();
+  var list = [];
+  rows.forEach(function (r, i) {
+    if (!r[0]) return;
+    list.push({ token: String(r[0]), num: i + 1, time: String(r[1]), customer: String(r[2]), address: String(r[3]),
+      items: String(r[4]), total: Number(r[5]) || 0, phone: String(r[6] || ''), status: String(r[8] || '').trim() || 'New', rider: String(r[9] || '') });
+  });
+  return list.reverse().slice(0, 80);
+}
+
+function setOrderStatus(pin, token, status, rider) {
+  checkPin(pin);
+  if (STATUSES.indexOf(status) < 0) throw new Error('Unknown status');
+  var w = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Web Orders');
+  var tokens = w.getRange(2, 1, w.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < tokens.length; i++) {
+    if (String(tokens[i][0]) === String(token)) {
+      w.getRange(i + 2, 9, 1, 2).setValues([[status, clean(rider, 40)]]);
+      break;
+    }
+  }
+  return getKitchen(pin);
+}
+
+function kitchenHtml() {
+  return `<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c0a;--card:#1d1512;--line:#3a2a22;--text:#fff3e8;--muted:#c9ab95;--fire:#ff8a1f;--fire2:#ff3d2e;--ok:#3ddc84}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Fredoka,system-ui,sans-serif}
+[hidden]{display:none!important}
+header{padding:16px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#4a1a0a 0%,var(--bg) 70%)}
+h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(20px,5vw,32px);margin:0}
+main{max-width:900px;margin:0 auto;padding:0 14px 40px}
+.login{max-width:340px;margin:40px auto;text-align:center}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#1d1512;color:var(--text);font:24px Fredoka,sans-serif;text-align:center;letter-spacing:6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+.big{width:100%;height:52px;margin-top:12px;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;font-weight:700;font-size:18px}
+.tabs{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.tabs button{flex:1;height:46px;background:#2c201b;color:var(--text);font-weight:700}
+.tabs button.on{background:var(--fire);color:#120c0a}
+.tabs b{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--fire2);color:#fff;margin-left:6px;font-size:13px}
+.order{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.order.new{border-color:var(--fire);box-shadow:0 0 18px rgba(255,120,30,.35)}
+.top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.st{padding:2px 10px;border-radius:999px;background:#3a1d10;color:#ffb070;font-size:13px}
+.items{font-size:18px;font-weight:700;margin:8px 0}
+.muted{color:var(--muted);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button{height:44px;padding:0 16px;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;font-weight:700}
+.acts input{width:150px;font-size:16px;letter-spacing:0;padding:10px;text-align:left}
+a{color:#ffb070}
+.err{color:#ff7a6b}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+</style>
+<header><h1>🔥 Restaurant 🔥</h1><p class="muted" style="margin:4px 0 0">Kitchen and rider screen · Burhanuddin BBQ</p></header>
+<main>
+ <div class="login" id="login">
+  <p>Enter the restaurant PIN</p>
+  <input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off">
+  <button class="big" id="go">Open restaurant</button>
+  <p class="err" id="lerr" hidden></p>
+ </div>
+ <div id="app" hidden>
+  <div class="tabs"><button data-t="kitchen" class="on">Kitchen<b id="ck">0</b></button><button data-t="rider">Rider<b id="cr">0</b></button><button data-t="done">Done</button></div>
+  <div id="list"></div>
+  <p class="muted" id="sync" style="text-align:center"></p>
+ </div>
+</main>
+<script>
+var PIN='', orders=[], tab='kitchen', seen=null, timer=null;
+var NEXT={'New':'Cooking','Cooking':'Ready','Ready':'On the way','On the way':'Delivered'};
+var LABEL={'New':'Start cooking 🔥','Cooking':'Food is ready 🍱','Ready':'Rider picked up 🛵','On the way':'Delivered 🏠'};
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+try{PIN=sessionStorage.getItem('kpin')||'';}catch(e){}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)();[0,0.25].forEach(function(t){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=0.1;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.18);});}catch(e){}}
+function load(first){
+  google.script.run.withSuccessHandler(function(list){
+    $('login').hidden=true; $('app').hidden=false;
+    try{sessionStorage.setItem('kpin',PIN);}catch(e){}
+    var ids=list.map(function(o){return o.token;});
+    if(seen && list.some(function(o){return seen.indexOf(o.token)<0;})) beep();
+    seen=ids; orders=list; draw();
+    $('sync').textContent='Updated '+new Date().toLocaleTimeString()+' · checks for new orders every 10 seconds';
+    clearTimeout(timer); timer=setTimeout(load,10000);
+  }).withFailureHandler(function(err){
+    if(String(err).indexOf('PIN')>=0){ $('app').hidden=true; $('login').hidden=false; $('lerr').textContent='Wrong PIN. Try again.'; $('lerr').hidden=false; try{sessionStorage.removeItem('kpin');}catch(e){} }
+    else { $('sync').textContent='Could not reach the kitchen. Trying again…'; clearTimeout(timer); timer=setTimeout(load,15000); }
+  }).getKitchen(PIN);
+}
+function inTab(o){ if(tab==='kitchen') return o.status==='New'||o.status==='Cooking'; if(tab==='rider') return o.status==='Ready'||o.status==='On the way'; return o.status==='Delivered'; }
+function draw(){
+  $('ck').textContent=orders.filter(function(o){return o.status==='New'||o.status==='Cooking';}).length;
+  $('cr').textContent=orders.filter(function(o){return o.status==='Ready'||o.status==='On the way';}).length;
+  var box=$('list'); box.textContent='';
+  var mine=orders.filter(inTab);
+  if(tab!=='done') mine.reverse();
+  if(!mine.length){ box.appendChild(el('p','empty',tab==='kitchen'?'No orders to cook right now.':tab==='rider'?'Nothing to deliver right now.':'No delivered orders yet.')); return; }
+  mine.forEach(function(o){
+    var c=el('div','order'+(o.status==='New'?' new':''));
+    var t=el('div','top'); t.appendChild(el('span',null,'Order '+o.num+' · '+o.customer)); t.appendChild(el('span','st',o.status)); c.appendChild(t);
+    c.appendChild(el('div','items',o.items));
+    c.appendChild(el('div','muted','Rs '+o.total+' · '+o.time));
+    var a=el('div','muted','📍 '+o.address+(o.phone?' · 📞 ':'')); if(o.phone){var l=el('a',null,o.phone); l.href='tel:'+o.phone.replace(/[^0-9+]/g,''); a.appendChild(l);} c.appendChild(a);
+    if(o.rider) c.appendChild(el('div','muted','Rider: '+o.rider));
+    if(NEXT[o.status]){
+      var acts=el('div','acts'), rin=null;
+      if(o.status==='Ready'){ rin=el('input'); rin.placeholder='Rider name'; try{rin.value=localStorage.getItem('riderName')||'';}catch(e){} acts.appendChild(rin); }
+      var b=el('button',null,LABEL[o.status]);
+      b.onclick=function(){ b.disabled=true; b.textContent='Saving…'; var r=rin?rin.value.trim():o.rider; try{if(rin)localStorage.setItem('riderName',r);}catch(e){}
+        google.script.run.withSuccessHandler(function(list){orders=list; seen=list.map(function(x){return x.token;}); draw();}).withFailureHandler(function(){b.disabled=false; b.textContent='Try again';}).setOrderStatus(PIN,o.token,NEXT[o.status],r); };
+      acts.appendChild(b); c.appendChild(acts);
+    }
+    box.appendChild(c);
+  });
+}
+document.querySelectorAll('.tabs button').forEach(function(b){ b.onclick=function(){ tab=b.getAttribute('data-t'); document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);}); draw(); }; });
+$('go').onclick=function(){ PIN=$('pin').value.trim(); if(PIN) load(true); };
+$('pin').addEventListener('keydown',function(e){ if(e.key==='Enter') $('go').click(); });
+if(PIN) load(true);
 </script>
 `;
 }

@@ -14,7 +14,7 @@ body{display:flex;flex-direction:column}
 .top a:hover{background:#ffffff22}
 .top a.full{background:#ffc21a;color:#0b1b3f}
 iframe{flex:1;border:0;width:100%;display:block}
-.welcome{position:fixed;inset:52px 0 0 0;z-index:10;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,#3a1a0e,#120c0a 70%);transition:opacity .6s,visibility .6s}
+.welcome{position:fixed;inset:56px 0 0 0;z-index:10;overflow-y:auto;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,#3a1a0e,#120c0a 70%);transition:opacity .6s,visibility .6s}
 .welcome.gone{opacity:0;visibility:hidden}
 #spr{position:absolute;inset:0;width:100%;height:100%}
 .wbox{position:relative;text-align:center;color:#fff3e8;padding:24px;animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}
@@ -33,6 +33,7 @@ iframe{flex:1;border:0;width:100%;display:block}
 <body>
 <div class="top">
  <a href="/#projects">&lt; Burhanuddin's website</a>
+ <a class="full" href="https://script.google.com/macros/s/AKfycbxkHrbhxmoSEyvWBwm-KRevCIm_A3quJDHYyk49Bq7oT3ULMQVmisOmL686zXLhPYUswQ/exec?kitchen=1">Restaurant</a>
 </div>
 <div class="welcome" id="welcome" role="dialog" aria-label="Welcome">
  <canvas id="spr" aria-hidden="true"></canvas>

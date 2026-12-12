@@ -434,31 +434,51 @@ function checkPin(pin) {
   if (!real || String(pin || '').trim() !== real) throw new Error('Wrong PIN');
 }
 
-/* All web orders, newest first, with their status. */
+/* Every order: from the Orders tab (Claude app + imported web orders) and the Web Orders tab, newest first. */
 function getKitchen(pin) {
   checkPin(pin);
-  var w = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Web Orders');
-  if (!w || w.getLastRow() < 2) return [];
-  var rows = w.getRange(2, 1, w.getLastRow() - 1, 10).getValues();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
   var list = [];
-  rows.forEach(function (r, i) {
-    if (!r[0]) return;
-    list.push({ token: String(r[0]), num: i + 1, time: String(r[1]), customer: String(r[2]), address: String(r[3]),
-      items: String(r[4]), total: Number(r[5]) || 0, phone: String(r[6] || ''), status: String(r[8] || '').trim() || 'New', rider: String(r[9] || '') });
+  var o = ss.getSheetByName('Orders');
+  var oRows = (o && o.getLastRow() > 1) ? o.getRange(2, 1, o.getLastRow() - 1, 8).getValues() : [];
+  oRows.forEach(function (r) {
+    if (!r[0] || !r[2]) return;
+    list.push({ id: String(r[0]), token: '', num: String(r[0]), time: String(r[1]), customer: String(r[2]), address: String(r[3]),
+      items: String(r[4]), total: Number(r[5]) || 0, phone: '', status: String(r[6] || '').trim() || 'New', rider: String(r[7] || '') });
   });
-  return list.reverse().slice(0, 80);
+  var w = ss.getSheetByName('Web Orders');
+  var wRows = (w && w.getLastRow() > 1) ? w.getRange(2, 1, w.getLastRow() - 1, 10).getValues() : [];
+  wRows.forEach(function (r) {
+    if (!r[0]) return;
+    var match = null;
+    list.forEach(function (x) { if (!x.token && x.customer === String(r[2]) && x.items === String(r[4]) && x.total === (Number(r[5]) || 0)) match = x; });
+    var wStatus = String(r[8] || '').trim();
+    if (match) {
+      match.token = String(r[0]); match.phone = String(r[6] || '');
+      if (wStatus && STATUSES.indexOf(wStatus) > STATUSES.indexOf(match.status)) { match.status = wStatus; match.rider = String(r[9] || '') || match.rider; }
+    } else {
+      list.push({ id: '', token: String(r[0]), num: 'W' + (list.length + 1), time: String(r[1]), customer: String(r[2]), address: String(r[3]),
+        items: String(r[4]), total: Number(r[5]) || 0, phone: String(r[6] || ''), status: wStatus || 'New', rider: String(r[9] || '') });
+    }
+  });
+  list.forEach(function (x) { x.key = x.id ? 'o' + x.id : 'w' + x.token; });
+  return list.reverse().slice(0, 100);
 }
 
-function setOrderStatus(pin, token, status, rider) {
+function setOrderStatus(pin, id, token, status, rider) {
   checkPin(pin);
   if (STATUSES.indexOf(status) < 0) throw new Error('Unknown status');
-  var w = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Web Orders');
-  var tokens = w.getRange(2, 1, w.getLastRow() - 1, 1).getValues();
-  for (var i = 0; i < tokens.length; i++) {
-    if (String(tokens[i][0]) === String(token)) {
-      w.getRange(i + 2, 9, 1, 2).setValues([[status, clean(rider, 40)]]);
-      break;
-    }
+  rider = clean(rider, 40);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (id) {
+    var o = ss.getSheetByName('Orders');
+    var ids = o.getRange(2, 1, o.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) { o.getRange(i + 2, 7, 1, 2).setValues([[status, rider]]); break; }
+  }
+  if (token) {
+    var w = ss.getSheetByName('Web Orders');
+    var tokens = w.getRange(2, 1, w.getLastRow() - 1, 1).getValues();
+    for (var j = 0; j < tokens.length; j++) if (String(tokens[j][0]) === String(token)) { w.getRange(j + 2, 9, 1, 2).setValues([[status, rider]]); break; }
   }
   return getKitchen(pin);
 }
@@ -519,8 +539,8 @@ function load(first){
   google.script.run.withSuccessHandler(function(list){
     $('login').hidden=true; $('app').hidden=false;
     try{sessionStorage.setItem('kpin',PIN);}catch(e){}
-    var ids=list.map(function(o){return o.token;});
-    if(seen && list.some(function(o){return seen.indexOf(o.token)<0;})) beep();
+    var ids=list.map(function(o){return o.key;});
+    if(seen && list.some(function(o){return seen.indexOf(o.key)<0;})) beep();
     seen=ids; orders=list; draw();
     $('sync').textContent='Updated '+new Date().toLocaleTimeString()+' · checks for new orders every 10 seconds';
     clearTimeout(timer); timer=setTimeout(load,10000);
@@ -549,7 +569,7 @@ function draw(){
       if(o.status==='Ready'){ rin=el('input'); rin.placeholder='Rider name'; try{rin.value=localStorage.getItem('riderName')||'';}catch(e){} acts.appendChild(rin); }
       var b=el('button',null,LABEL[o.status]);
       b.onclick=function(){ b.disabled=true; b.textContent='Saving…'; var r=rin?rin.value.trim():o.rider; try{if(rin)localStorage.setItem('riderName',r);}catch(e){}
-        google.script.run.withSuccessHandler(function(list){orders=list; seen=list.map(function(x){return x.token;}); draw();}).withFailureHandler(function(){b.disabled=false; b.textContent='Try again';}).setOrderStatus(PIN,o.token,NEXT[o.status],r); };
+        google.script.run.withSuccessHandler(function(list){orders=list; seen=list.map(function(x){return x.key;}); draw();}).withFailureHandler(function(){b.disabled=false; b.textContent='Try again';}).setOrderStatus(PIN,o.id,o.token,NEXT[o.status],r); };
       acts.appendChild(b); c.appendChild(acts);
     }
     box.appendChild(c);
